@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f3ec" />
+<title>N5 詞彙・文法練習</title>
+<script>
+/* 早期套用深色主題，避免首次開頁 FOUC */
+try {
+  var p = JSON.parse(localStorage.getItem("n5_prefs_v1") || "{}");
+  if (p.theme === "dark" || (!p.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.classList.add("dark");
+  }
+} catch (e) {}
+</script>
+<style>
+  :root{
+    --paper:#f6f3ec; --card:#ffffff; --ink:#1f2933; --sub:#64748b; --line:#e5dfd2;
+    --matcha:#3f7d5b; --matcha-soft:#e7f1ea; --crimson:#c24545; --crimson-soft:#fbecec;
+    --amber:#b7791f; --amber-soft:#fdf3e3; --blue:#2f6fb0; --blue-soft:#e8f1f9;
+    --shadow:0 1px 3px rgba(60,50,30,.10);
+  }
+  html.dark{
+    --paper:#12161c; --card:#1d232c; --ink:#e8edf2; --sub:#9aa8b8; --line:#2c3540;
+    --matcha:#6fb98f; --matcha-soft:#22342a; --crimson:#e87a7a; --crimson-soft:#3a2326;
+--amber:#e0a85a; --amber-soft:#382d1c; --blue:#76a9d6; --blue-soft:#1e2e3c;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100dvh;
+    background:var(--paper); color:var(--ink);
+    font-family:"Hiragino Sans","Noto Sans CJK JP","PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.5; transition:background .2s,color .2s;
+    touch-action:manipulation;
+  }
+  button{touch-action:manipulation;font-family:inherit;}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px;}
+
+  header{
+    position:sticky;top:0;z-index:20;background:var(--paper);
+    padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);
+  }
+  .head-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;max-width:640px;margin:0 auto;}
+  .title h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.02em;}
+  .title p{font-size:11px;color:var(--sub);margin:2px 0 0;}
+.head-stats{display:flex;gap:10px;font-size:12px;color:var(--sub);align-items:center;}
+  .head-stats strong{color:var(--blue);}
+  .icon-btn{
+    min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+
+  .tabs{display:flex;gap:6px;padding:10px 14px 0;max-width:640px;margin:0 auto;overflow-x:auto;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--sub);
+    font-size:13px;font-weight:600;border-radius:12px;white-space:nowrap;cursor:pointer;
+  }
+  .tab-btn.active{background:var(--matcha-soft);color:var(--matcha);}
+
+  main.wrap{padding:14px 14px calc(96px + env(safe-area-inset-bottom));}
+  [hidden]{display:none !important;}
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  .group{margin:18px 0 10px;}
+  .group h2{font-size:13px;color:var(--sub);margin:0 0 10px;font-weight:600;letter-spacing:.03em;}
+.search-box{position:relative;margin-bottom:12px;}
+  .search-box input{
+    width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:0 14px 0 40px;font-size:14px;outline:none;
+  }
+  .search-box .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:15px;}
+
+  .chip-row{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;}
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{
+    min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;
+  }
+  .chip.active{background:var(--matcha-soft);color:var(--matcha);border-color:var(--matcha);}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media(min-width:480px){.grid.two{grid-template-columns:1fr 1fr;}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+isolation:isolate;overflow:hidden;
+  }
+  .card-inner{padding:14px;}
+  .flash{cursor:pointer;position:relative;display:grid;grid-template-areas:"stack";min-height:120px;perspective:1000px;}
+  .flash .front,.flash .back{
+    grid-area:stack;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    transition:transform .45s cubic-bezier(.4,.2,.2,1);
+  }
+  .flash .back{transform:rotateY(180deg);}
+  .card.flipped .flash .front{transform:rotateY(180deg);}
+  .card.flipped .flash .back{transform:rotateY(0deg);}
+  @media(prefers-reduced-motion:reduce){
+    .flash .front,.flash .back{transition:none;}
+  }
+  .sentinel{grid-column:1/-1;height:1px;}
+
+  .kana{font-size:26px;font-weight:700;letter-spacing:.02em;}
+  .kanji{font-size:15px;color:var(--sub);margin-left:6px;}
+  .romaji{font-size:12px;color:var(--sub);margin-top:2px;letter-spacing:.05em;}
+  .meaning{font-size:15px;font-weight:600;margin-top:6px;}
+  .ex{font-size:12px;color:var(--sub);margin-top:6px;}
+  .ex .jp{color:var(--ink);}
+.ex .cm{color:var(--sub);font-size:12px;margin-top:2px;}
+
+  .row-actions{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .action-btn{
+    min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--sub);
+    border-radius:12px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;
+  }
+  .action-btn.primary{background:var(--matcha);color:#fff;border-color:var(--matcha);}
+  .action-btn.fav.on{color:var(--amber);}
+
+  .verb-k{font-size:15px;color:var(--ink);font-weight:600;margin-top:2px;}
+  .verb-masu{font-size:13px;color:var(--matcha);font-weight:600;}
+
+  .gram-card{padding:14px;}
+  ruby { ruby-position: over; }
+  rt { font-size: 0.62em; color: var(--sub); font-weight: 500; user-select: none; }
+  .gram-cat {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    background: var(--matcha-soft); color: var(--matcha);
+  }
+  .gram-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.gram-rule{font-size:13px;color:var(--sub);margin:6px 0;}
+  .gram-ex{background:var(--paper);border-radius:12px;padding:10px;margin-top:8px;font-size:13px;}
+  .gram-ex .jp{font-size:14px;}
+  .gram-ex .cm{color:var(--sub);font-size:12px;margin-top:2px;}
+
+  .quiz-card{padding:18px 14px;text-align:center;}
+  .quiz-prompt{font-size:24px;font-weight:700;margin:10px 0 4px;}
+  .quiz-sub{font-size:12px;color:var(--sub);}
+  .opt-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px;}
+  @media(min-width:480px){.opt-grid{grid-template-columns:1fr 1fr;}}
+  .opt{
+    min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .opt.correct{background:var(--matcha-soft);border-color:var(--matcha);color:var(--matcha);}
+  .opt.wrong{background:var(--crimson-soft);border-color:var(--crimson);color:var(--crimson);}
+  .opt:disabled{cursor:default;}
+  .quiz-bar{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px;}
+.quiz-scope-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:10px;}
+  .quiz-scope-row select,.quiz-scope-row input{
+    min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;font-size:12px;font-weight:600;padding:6px 10px;
+  }
+  .feedback{min-height:22px;font-size:13px;font-weight:600;margin-top:10px;}
+  .feedback.ok{color:var(--matcha);}
+  .feedback.err{color:var(--crimson);}
+  .quiz-audio{margin-top:8px;}
+  .input-row{display:flex;gap:10px;justify-content:center;margin-top:16px;}
+  .input-row input{flex:1;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:16px;outline:none;}
+  .input-row input:disabled{opacity:.6;}
+  .audio-btn{min-height:40px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 16px;font-size:15px;cursor:pointer;}
+
+  /* 五十音 */
+.kana-mode-bar{display:flex;gap:6px;margin-bottom:10px;}
+  .kana-section{margin-bottom:18px;}
+  .kana-title{font-size:14px;font-weight:700;margin:10px 0 8px;}
+  .kana-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .kana-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;padding:4px;}
+  .kana-cell .k{font-size:18px;font-weight:700;line-height:1.15;}
+  .kana-cell .k.both{font-size:15px;}
+  .kana-cell .r{font-size:10px;color:var(--sub);}
+  .kana-cell.dim{opacity:.35;}
+  .kana-cell.warn{border-color:var(--amber);background:var(--amber-soft);}
+  .kana-note-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--sub);line-height:1.65;}
+  .kana-note-card strong{color:var(--ink);}
+  .kana-choon-btn{margin-top:8px;}
+
+  .kana-modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px;}
+.kana-modal[hidden]{display:none;}
+  .kana-modal-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:var(--shadow);}
+  .kana-modal-head{margin-bottom:10px;}
+  .kana-big{font-size:38px;font-weight:800;}
+  .kana-big .kata{font-size:24px;color:var(--sub);margin-left:6px;}
+  .kana-rom{font-size:13px;color:var(--sub);margin-top:2px;letter-spacing:.05em;}
+  .kana-origin{font-size:13px;font-weight:600;margin:10px 0;}
+  .kana-tip{font-size:12px;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:6px 10px;margin-bottom:10px;}
+  .kana-words{display:grid;gap:8px;margin-bottom:14px;}
+  .kana-word{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer;}
+  .kana-word .cm{color:var(--sub);font-size:12px;}
+
+  .reading-passage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+.reading-passage .jp{font-size:15px;line-height:1.8;}
+  .reading-passage .cm{font-size:12px;color:var(--sub);margin-top:6px;}
+
+  .nb-block{margin-bottom:18px;}
+  .nb-list{display:grid;grid-template-columns:1fr;gap:8px;}
+  .nb-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;}
+  .nb-item .mn{font-size:15px;font-weight:600;}
+  .nb-item .ms{font-size:12px;color:var(--sub);}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 10px;}
+  .nb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .nb-actions .action-btn{padding:0 14px;min-width:0;}
+
+  .range-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);margin-top:10px;}
+  .range-row input[type=range]{flex:1;min-height:36px;accent-color:var(--matcha);}
+  .range-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--matcha);}
+  body.hide-kana .kana, body.hide-kana .verb-k{visibility:hidden;}
+.range-row .val{min-width:38px;text-align:right;color:var(--ink);font-weight:600;}
+
+  details.nb-group{margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  details.nb-group summary{padding:12px 14px;font-size:13px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+  details.nb-group summary::after{content:"▸";color:var(--sub);}
+  details.nb-group[open] summary::after{content:"▾";}
+  details.nb-group .nb-list{padding:0 12px 12px;}
+
+  nav.bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .bottom-inner{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);}
+  .nav-btn{
+    min-height:56px;border:0;background:transparent;color:var(--sub);font-size:11px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+}
+  .nav-btn .ico{font-size:18px;}
+  .nav-btn.active{color:var(--matcha);}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--ink);color:var(--paper);font-size:12px;padding:10px 16px;border-radius:12px;
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:80%;text-align:center;
+  }
+  .toast.show{opacity:.95;}
+
+  input[type=file]{display:none;}
+  .hint{font-size:11px;color:var(--sub);margin:6px 2px 0;}
+  .help-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .help-box summary{font-size:13px;font-weight:600;cursor:pointer;min-height:36px;}
+  .help-body p{font-size:12px;color:var(--sub);margin:6px 0;line-height:1.6;}
+
+  .vocab-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .vocab-tab{
+    min-height:42px;border:1px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;
+}
+  .vocab-tab.active{background:var(--matcha-soft);color:var(--matcha);border-color:var(--matcha);}
+
+  .adj-type{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px;}
+  .adj-type.i{background:var(--blue-soft);color:var(--blue);}
+  .adj-type.na{background:var(--amber-soft);color:var(--amber);}
+  .adj-forms{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;
+    background:var(--paper);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:12px;
+  }
+  .adj-forms .af{display:flex;flex-direction:column;gap:1px;}
+  .adj-forms .af-lbl{color:var(--sub);font-size:10px;font-weight:600;}
+  .adj-forms .af-val{color:var(--ink);font-weight:600;}
+  .adj-forms .af.full{grid-column:1/-1;}
+  .gram-ex + .gram-ex{margin-top:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="title">
+      <h1>N5 詞彙・文法</h1>
+      <p>JLPT N5 基礎單字與文法練習・離線可用</p>
+    </div>
+    <div class="head-stats">
+      <span>答對 <strong id="hdr-correct">0</strong></span>
+<span>準確率 <strong id="hdr-acc">--%</strong></span>
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="深淺模式">🌙</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="vocab" type="button">詞彙</button>
+    <button class="tab-btn" data-tab="gram" type="button">文法</button>
+    <button class="tab-btn" data-tab="kana" type="button">五十音</button>
+    <button class="tab-btn" data-tab="quiz" type="button">練習</button>
+    <button class="tab-btn" data-tab="exam" type="button">模擬考</button>
+    <button class="tab-btn" data-tab="nb" type="button">題本</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-vocab" class="panel active">
+    <div class="vocab-switch" role="tablist" aria-label="詞彙分類" style="grid-template-columns:repeat(3,1fr);">
+      <button class="vocab-tab active" data-vtab="noun" type="button">名詞</button>
+      <button class="vocab-tab" data-vtab="verb" type="button">動詞</button>
+      <button class="vocab-tab" data-vtab="adj" type="button">形容詞</button>
+<button class="vocab-tab" data-vtab="adv" type="button">副詞・疑問詞</button>
+      <button class="vocab-tab" data-vtab="dem" type="button">指示・位置</button>
+      <button class="vocab-tab" data-vtab="cnt" type="button">量詞</button>
+      <button class="vocab-tab" data-vtab="grt" type="button" style="grid-column:1/-1;">招呼・常用語</button>
+    </div>
+
+    <div id="vocab-noun">
+      <div class="search-box">
+        <span class="mag">🔍</span>
+        <input id="noun-search" type="search" placeholder="輸入假名／漢字／中文搜尋名詞" autocomplete="off" />
+      </div>
+      <div id="noun-filters" class="chip-row"></div>
+      <div id="noun-list" class="grid"></div>
+    </div>
+
+    <div id="vocab-verb" hidden>
+      <div class="search-box">
+        <span class="mag">🔍</span>
+        <input id="verb-search" type="search" placeholder="輸入辭書形／ます形／中文搜尋動詞" autocomplete="off" />
+      </div>
+      <div id="verb-filters" class="chip-row"></div>
+      <div id="verb-list" class="grid two"></div>
+    </div>
+
+    <div id="vocab-adj" hidden>
+<div class="search-box">
+        <span class="mag">🔍</span>
+        <input id="adj-search" type="search" placeholder="輸入假名／漢字／中文搜尋形容詞" autocomplete="off" />
+      </div>
+      <div id="adj-filters" class="chip-row"></div>
+      <div id="adj-list" class="grid"></div>
+    </div>
+
+    <div id="vocab-adv" hidden>
+      <div class="search-box"><span class="mag">🔍</span><input id="adv-search" type="search" placeholder="搜尋副詞・疑問詞" autocomplete="off" /></div>
+      <div id="adv-list" class="grid"></div>
+    </div>
+    <div id="vocab-dem" hidden>
+      <div class="search-box"><span class="mag">🔍</span><input id="dem-search" type="search" placeholder="搜尋指示・位置" autocomplete="off" /></div>
+      <div id="dem-list" class="grid"></div>
+    </div>
+    <div id="vocab-cnt" hidden>
+      <div class="search-box"><span class="mag">🔍</span><input id="cnt-search" type="search" placeholder="搜尋量詞" autocomplete="off" /></div>
+      <div id="cnt-list" class="grid"></div>
+    </div>
+    <div id="vocab-grt" hidden>
+<div class="search-box"><span class="mag">🔍</span><input id="grt-search" type="search" placeholder="搜尋招呼・常用語" autocomplete="off" /></div>
+      <div id="grt-list" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="tab-gram" class="panel">
+    <div class="search-box">
+      <span class="mag">🔍</span>
+      <input id="gram-search" type="search" placeholder="輸入文法名稱／分類／中文關鍵字／例句搜尋" autocomplete="off" />
+    </div>
+    <div id="gram-filters" class="chip-row"></div>
+    <div id="gram-list" class="grid"></div>
+  </section>
+
+  <section id="tab-kana" class="panel">
+    <div class="search-box">
+      <span class="mag">🔍</span>
+      <input id="kana-search" type="search" placeholder="輸入平假名、片假名或羅馬拼音搜尋" autocomplete="off" />
+    </div>
+    <div class="kana-mode-bar" role="group" aria-label="假名顯示模式">
+      <button class="chip active" data-kmode="h" type="button">平假名</button>
+      <button class="chip" data-kmode="k" type="button">片假名</button>
+      <button class="chip" data-kmode="both" type="button">兩者</button>
+</div>
+    <div class="kana-note-card">
+      <div><strong>易混淆字形（黃框標示）：</strong>シ／ツ、ソ／ン、ク／タ、ワ／ウ</div>
+      <div><strong>用法註記：</strong><code>ヲ</code> 多作助詞少單獨用；<code>ン</code> 不可放詞首；拗音 <code>ャュョ</code> 與促音 <code>ッ</code> 片假名同適用。</div>
+      <div class="kana-choon-btn">
+        <button id="btn-choon-info" class="action-btn" type="button">ー 長音符說明（コーヒー・ケーキ）</button>
+      </div>
+    </div>
+    <div id="kana-box"></div>
+  </section>
+
+  <section id="tab-quiz" class="panel">
+    <div class="card quiz-card">
+      <div class="quiz-scope-row">
+        <label for="quiz-scope">測驗範圍</label>
+        <select id="quiz-scope">
+          <option value="all">全部題目</option>
+          <option value="gram">文法</option>
+          <option value="wrong">只錯題</option>
+          <option value="fav">只收藏</option>
+        </select>
+        <label for="quiz-type">題型</label>
+        <select id="quiz-type">
+          <option value="auto">隨機混合</option>
+          <option value="jp-cn">日譯中</option>
+          <option value="cn-jp">中譯日</option>
+<option value="listen">聽音選字</option>
+          <option value="fill">例句填空</option>
+          <option value="reading">漢字讀法</option>
+          <option value="kanji-pick">假名選漢字</option>
+          <option value="listen-qa">聽解問答</option>
+          <option value="reading-qa">読解短文</option>
+          <option value="input">羅馬拼音輸入</option>
+        </select>
+        <label for="quiz-count">題數</label>
+        <input id="quiz-count" type="number" min="5" max="20" step="1" />
+      </div>
+      <div class="quiz-bar">
+        <span id="quiz-progress">第 1 / 10 題</span>
+        <span id="quiz-timer" hidden></span>
+        <span id="quiz-score">答對 0</span>
+      </div>
+      <div id="quiz-prompt" class="quiz-prompt"></div>
+      <div id="quiz-sub" class="quiz-sub"></div>
+      <div id="quiz-audio" class="quiz-audio"></div>
+      <div id="quiz-opts" class="opt-grid"></div>
+      <div id="quiz-feedback" class="feedback" aria-live="polite"></div>
+      <div class="row-actions" style="justify-content:center;">
+<button id="quiz-start" class="action-btn primary" type="button" hidden>開始練習</button>
+        <button id="quiz-next" class="action-btn primary" type="button" hidden>下一題 ➔</button>
+        <button id="quiz-review" class="action-btn" type="button" hidden>📝 練習本場錯題</button>
+        <button id="quiz-restart" class="action-btn" type="button">重新開始</button>
+        <button id="quiz-exam" class="action-btn" type="button">🏁 模擬考（30 題・滿分 180）</button>
+      </div>
+    </div>
+    <p class="hint">「練習」為字詞練習（互譯／聽音選字／例句填空／漢字讀法）；「模擬考」共 30 題，含字詞、閱讀理解同聽解長句，滿分 180、門檻 100 分。答錯會自動記入「題本 → 錯題」並按間隔重複安排複習。</p>
+  </section>
+
+  <section id="tab-nb" class="panel">
+    <div class="nb-block">
+      <details class="help-box">
+        <summary>📖 使用說明</summary>
+        <div class="help-body">
+          <p>• 名詞／動詞／形容詞卡片：撳卡片可翻面睇中文意思，撳 🔊 聽發音，撳 ☆ 收藏。</p>
+          <p>• 分類 chips 可按類別篩選，可同搜尋框一齊用。</p>
+          <p>• 測驗答錯會自動入錯題本；可隨時用「重新開始」重答。</p>
+          <p>• 進度存在本機，請定期匯出 JSON 備份。</p>
+        </div>
+      </details>
+</div>
+    <div class="nb-block"><h2 class="group">⭐ 收藏</h2><div id="nb-fav" class="nb-list"></div></div>
+    <div class="nb-block"><h2 class="group">❌ 錯題</h2><div id="nb-wrong" class="nb-list"></div></div>
+    <div class="nb-block"><h2 class="group">🏁 最近場次</h2><div id="nb-summary" class="nb-list"></div></div>
+    <div class="nb-block"><h2 class="group">🕘 最近答題</h2><div id="nb-history" class="nb-list"></div></div>
+    <div class="nb-block">
+      <h2 class="group">⚙ 設定</h2>
+      <div class="range-row">
+        <label for="speech-rate">語速</label>
+        <input id="speech-rate" type="range" min="0.5" max="1.2" step="0.05" />
+        <span class="val" id="speech-rate-val">0.85</span>
+      </div>
+      <div class="nb-actions"><button id="btn-reset-srs" class="action-btn" type="button">↺ 重置錯題間隔</button></div>
+      <div class="range-row"><label for="pref-hide-kana">隱藏假名（只顯示漢字）</label><input id="pref-hide-kana" type="checkbox" /></div>
+      <div class="range-row"><label for="pref-timer">模擬考倒數計時</label><input id="pref-timer" type="checkbox" /></div>
+</div>
+    <div class="nb-block">
+      <h2 class="group">資料備份</h2>
+      <p class="hint">iOS Safari 可能在長時間未使用後清除儲存，建議定期匯出 JSON 備份。<span id="storage-status"></span></p>
+      <div class="nb-actions">
+        <button id="btn-export" class="action-btn" type="button">匯出進度 JSON</button>
+        <button id="btn-import" class="action-btn" type="button">匯入備份</button>
+        <button id="btn-clear" class="action-btn" type="button">清空進度</button>
+      </div>
+      <input id="import-file" type="file" accept="application/json" aria-label="匯入進度備份 JSON" />
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <div class="bottom-inner">
+    <button class="nav-btn active" data-tab="vocab" type="button"><span class="ico">📖</span>詞彙</button>
+    <button class="nav-btn" data-tab="gram" type="button"><span class="ico">📝</span>文法</button>
+    <button class="nav-btn" data-tab="kana" type="button"><span class="ico">🔤</span>五十音</button>
+    <button class="nav-btn" data-tab="quiz" type="button"><span class="ico">✍️</span>練習</button>
+<button class="nav-btn" data-tab="exam" type="button"><span class="ico">🏁</span>模擬考</button>
+    <button class="nav-btn" data-tab="nb" type="button"><span class="ico">🔖</span>題本</button>
+  </div>
+</nav>
+
+<div id="toast" class="toast"></div>
+<div id="kana-modal" class="kana-modal" hidden></div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+ * 1. 題庫資料：N5 名詞、動詞、形容詞、文法
+ * ========================================================================= */
+const NOUNS = [
+  {"g": "家族・人物", "k": "家族", "h": "かぞく", "r": "kazoku", "m": "家人", "ex": "家族は四人です。", "exm": "家裡有四個人。"},
+  {"g": "家族・人物", "k": "父", "h": "ちち", "r": "chichi", "m": "父親（自稱）", "ex": "父は教師です。", "exm": "爸爸是老師。"},
+  {"g": "家族・人物", "k": "母", "h": "はは", "r": "haha", "m": "母親（自稱）", "ex": "母は料理が上手です。", "exm": "媽媽很擅長煮菜。"},
+  {"g": "家族・人物", "k": "兄", "h": "あに", "r": "ani", "m": "哥哥（自稱）", "ex": "兄は学生です。", "exm": "哥哥是學生。"},
+  {"g": "家族・人物", "k": "姉", "h": "あね", "r": "ane", "m": "姐姐（自稱）", "ex": "姉は東京にいます。", "exm": "姐姐在東京。"},
+{"g": "家族・人物", "k": "弟", "h": "おとうと", "r": "otōto", "m": "弟弟", "ex": "弟は小学生です。", "exm": "弟弟是小學生。"},
+  {"g": "家族・人物", "k": "妹", "h": "いもうと", "r": "imōto", "m": "妹妹", "ex": "妹は歌が好きです。", "exm": "妹妹喜歡唱歌。"},
+  {"g": "家族・人物", "k": "祖父", "h": "そふ", "r": "sofu", "m": "祖父／爺爺", "ex": "祖父は公園で散歩します。", "exm": "爺爺在公園散步。"},
+  {"g": "家族・人物", "k": "祖母", "h": "そぼ", "r": "sobo", "m": "祖母／婆婆", "ex": "祖母は優しいです。", "exm": "婆婆很溫柔。"},
+  {"g": "家族・人物", "k": "子供", "h": "こども", "r": "kodomo", "m": "小孩", "ex": "子供は公園にいます。", "exm": "小孩在公園裡。"},
+  {"g": "家族・人物", "k": "男の子", "h": "おとこのこ", "r": "otokonoko", "m": "男孩", "ex": "男の子がボールで遊んでいます。", "exm": "男孩在玩球。"},
+  {"g": "家族・人物", "k": "女の子", "h": "おんなのこ", "r": "onnanoko", "m": "女孩", "ex": "女の子は歌を歌っています。", "exm": "女孩在唱歌。"},
+  {"g": "家族・人物", "k": "大人", "h": "おとな", "r": "otona", "m": "大人", "ex": "大人は子供にお菓子をあげます。", "exm": "大人給小孩點心。"},
+  {"g": "家族・人物", "k": "人", "h": "ひと", "r": "hito", "m": "人", "ex": "あの人は誰ですか。", "exm": "那個人是誰？"},
+  {"g": "家族・人物", "k": "友達", "h": "ともだち", "r": "tomodachi", "m": "朋友", "ex": "友達と映画を見ます。", "exm": "和朋友看電影。"},
+{"g": "家族・人物", "k": "先生", "h": "せんせい", "r": "sensei", "m": "老師", "ex": "先生は優しいです。", "exm": "老師很溫柔。"},
+  {"g": "家族・人物", "k": "学生", "h": "がくせい", "r": "gakusei", "m": "學生", "ex": "私は学生です。", "exm": "我是學生。"},
+  {"g": "家族・人物", "k": "医者", "h": "いしゃ", "r": "isha", "m": "醫生", "ex": "おじさんは医者です。", "exm": "叔叔是醫生。"},
+  {"g": "家族・人物", "k": "会社員", "h": "かいしゃいん", "r": "kaishain", "m": "公司職員", "ex": "父は会社員です。", "exm": "爸爸是公司職員。"},
+  {"g": "家族・人物", "k": "店員", "h": "てんいん", "r": "ten'in", "m": "店員", "ex": "店員が荷物を運んでいます。", "exm": "店員在搬貨物。"},
+  {"g": "家族・人物", "k": "日本人", "h": "にほんじん", "r": "nihonjin", "m": "日本人", "ex": "彼は日本人です。", "exm": "他是日本人。"},
+  {"g": "家族・人物", "k": "外国人", "h": "がいこくじん", "r": "gaikokujin", "m": "外國人", "ex": "あの外国人は日本語が上手です。", "exm": "那個外國人日文很好。"},
+  {"g": "食物・飲物", "k": "水", "h": "みず", "r": "mizu", "m": "水", "ex": "水を飲みます。", "exm": "喝水。"},
+  {"g": "食物・飲物", "k": "お茶", "h": "おちゃ", "r": "ocha", "m": "茶", "ex": "お茶を買います。", "exm": "買茶。"},
+  {"g": "片假名外來語", "k": "コーヒー", "h": "コーヒー", "r": "kōhī", "m": "咖啡", "ex": "朝コーヒーを飲みます。", "exm": "早上喝咖啡。"},
+{"g": "片假名外來語", "k": "ジュース", "h": "ジュース", "r": "jūsu", "m": "果汁／飲料", "ex": "子供にジュースを買います。", "exm": "給小孩買果汁。"},
+  {"g": "片假名外來語", "k": "ビール", "h": "ビール", "r": "bīru", "m": "啤酒", "ex": "父は晩ご飯にビールを飲みます。", "exm": "爸爸晚飯喝啤酒。"},
+  {"g": "食物・飲物", "k": "牛乳", "h": "ぎゅうにゅう", "r": "gyūnyū", "m": "牛奶", "ex": "毎朝牛乳を飲みます。", "exm": "每天早上喝牛奶。"},
+  {"g": "食物・飲物", "k": "ご飯", "h": "ごはん", "r": "gohan", "m": "飯／米飯", "ex": "ご飯を食べます。", "exm": "吃飯。"},
+  {"g": "片假名外來語", "k": "パン", "h": "パン", "r": "pan", "m": "麵包", "ex": "パンを買います。", "exm": "買麵包。"},
+  {"g": "食物・飲物", "k": "お菓子", "h": "おかし", "r": "okashi", "m": "點心", "ex": "お菓子を食べながら話します。", "exm": "一邊吃點心一邊說話。"},
+  {"g": "食物・飲物", "k": "肉", "h": "にく", "r": "niku", "m": "肉", "ex": "肉を焼きます。", "exm": "烤肉。"},
+  {"g": "食物・飲物", "k": "魚", "h": "さかな", "r": "sakana", "m": "魚", "ex": "魚が好きです。", "exm": "喜歡魚。"},
+  {"g": "食物・飲物", "k": "卵", "h": "たまご", "r": "tamago", "m": "蛋", "ex": "卵を食べます。", "exm": "吃蛋。"},
+  {"g": "食物・飲物", "k": "野菜", "h": "やさい", "r": "yasai", "m": "蔬菜", "ex": "野菜をたくさん食べます。", "exm": "多吃蔬菜。"},
+{"g": "食物・飲物", "k": "果物", "h": "くだもの", "r": "kudamono", "m": "水果", "ex": "果物は何が好きですか。", "exm": "喜歡什麼水果？"},
+  {"g": "食物・飲物", "k": "りんご", "h": "りんご", "r": "ringo", "m": "蘋果", "ex": "りんごを一つ買います。", "exm": "買一個蘋果。"},
+  {"g": "食物・飲物", "k": "みかん", "h": "みかん", "r": "mikan", "m": "蜜柑", "ex": "冬にみかんを食べます。", "exm": "冬天吃蜜柑。"},
+  {"g": "片假名外來語", "k": "ラーメン", "h": "ラーメン", "r": "rāmen", "m": "拉麵", "ex": "夜ラーメンを食べます。", "exm": "晚上吃拉麵。"},
+  {"g": "食物・飲物", "k": "寿司", "h": "すし", "r": "sushi", "m": "壽司", "ex": "寿司は日本の料理です。", "exm": "壽司是日本料理。"},
+  {"g": "食物・飲物", "k": "砂糖", "h": "さとう", "r": "satō", "m": "糖", "ex": "コーヒーに砂糖を入れます。", "exm": "咖啡裡加糖。"},
+  {"g": "食物・飲物", "k": "米", "h": "こめ", "r": "kome", "m": "米", "ex": "日本は米をよく食べます。", "exm": "日本人常吃米。"},
+  {"g": "場所・交通", "k": "家", "h": "いえ", "r": "ie", "m": "家", "ex": "家へ帰ります。", "exm": "回家。"},
+  {"g": "場所・交通", "k": "部屋", "h": "へや", "r": "heya", "m": "房間", "ex": "部屋に机があります。", "exm": "房間裡有書桌。"},
+  {"g": "場所・交通", "k": "教室", "h": "きょうしつ", "r": "kyōshitsu", "m": "課室", "ex": "教室で本を読みます。", "exm": "在課室讀書。"},
+{"g": "場所・交通", "k": "学校", "h": "がっこう", "r": "gakkō", "m": "學校", "ex": "学校で勉強します。", "exm": "在學校讀書。"},
+  {"g": "場所・交通", "k": "会社", "h": "かいしゃ", "r": "kaisha", "m": "公司", "ex": "会社へ行きます。", "exm": "去公司。"},
+  {"g": "場所・交通", "k": "図書館", "h": "としょかん", "r": "toshokan", "m": "圖書館", "ex": "図書館で勉強します。", "exm": "在圖書館讀書。"},
+  {"g": "場所・交通", "k": "郵便局", "h": "ゆうびんきょく", "r": "yūbinkyoku", "m": "郵局", "ex": "郵便局へ手紙を出しに行きます。", "exm": "去郵局寄信。"},
+  {"g": "場所・交通", "k": "銀行", "h": "ぎんこう", "r": "ginkō", "m": "銀行", "ex": "銀行でお金を下ろします。", "exm": "在銀行提款。"},
+  {"g": "場所・交通", "k": "病院", "h": "びょういん", "r": "byōin", "m": "醫院", "ex": "病院へ行きます。", "exm": "去醫院。"},
+  {"g": "場所・交通", "k": "店", "h": "みせ", "r": "mise", "m": "店舖", "ex": "店で傘を買います。", "exm": "在店裡買雨傘。"},
+  {"g": "片假名外來語", "k": "スーパー", "h": "スーパー", "r": "sūpā", "m": "超級市場", "ex": "スーパーで野菜を買います。", "exm": "在超市買蔬菜。"},
+  {"g": "片假名外來語", "k": "レストラン", "h": "レストラン", "r": "resutoran", "m": "餐廳", "ex": "レストランで晩ご飯を食べます。", "exm": "在餐廳吃晚飯。"},
+  {"g": "片假名外來語", "k": "ホテル", "h": "ホテル", "r": "hoteru", "m": "酒店", "ex": "旅行のホテルを予約します。", "exm": "預約旅行的酒店。"},
+{"g": "場所・交通", "k": "公園", "h": "こうえん", "r": "kōen", "m": "公園", "ex": "公園を散歩します。", "exm": "在公園散步。"},
+  {"g": "場所・交通", "k": "駅", "h": "えき", "r": "eki", "m": "車站", "ex": "駅で友達に会います。", "exm": "在車站遇見朋友。"},
+  {"g": "場所・交通", "k": "空港", "h": "くうこう", "r": "kūkō", "m": "機場", "ex": "空港まで車で行きます。", "exm": "坐車去機場。"},
+  {"g": "場所・交通", "k": "電車", "h": "でんしゃ", "r": "densha", "m": "電車", "ex": "電車で会社へ行きます。", "exm": "坐電車去公司。"},
+  {"g": "片假名外來語", "k": "バス", "h": "バス", "r": "basu", "m": "巴士", "ex": "バスで学校へ行きます。", "exm": "坐巴士去學校。"},
+  {"g": "場所・交通", "k": "車", "h": "くるま", "r": "kuruma", "m": "汽車", "ex": "車で買い物に行きます。", "exm": "坐車去購物。"},
+  {"g": "場所・交通", "k": "自転車", "h": "じてんしゃ", "r": "jitensha", "m": "單車", "ex": "自転車で公園へ行きます。", "exm": "騎單車去公園。"},
+  {"g": "場所・交通", "k": "道", "h": "みち", "r": "michi", "m": "道路", "ex": "道を歩きます。", "exm": "在路上走。"},
+  {"g": "場所・交通", "k": "出口", "h": "でぐち", "r": "deguchi", "m": "出口", "ex": "出口は右です。", "exm": "出口在右邊。"},
+  {"g": "場所・交通", "k": "入口", "h": "いりぐち", "r": "iriguchi", "m": "入口", "ex": "入口で待っています。", "exm": "在入口等。"},
+{"g": "片假名外來語", "k": "トイレ", "h": "トイレ", "r": "toire", "m": "廁所", "ex": "トイレはどこですか。", "exm": "廁所在哪裡？"},
+  {"g": "場所・交通", "k": "海", "h": "うみ", "r": "umi", "m": "海", "ex": "夏に海へ行きます。", "exm": "夏天去海邊。"},
+  {"g": "場所・交通", "k": "山", "h": "やま", "r": "yama", "m": "山", "ex": "山に登ります。", "exm": "爬山。"},
+  {"g": "場所・交通", "k": "川", "h": "かわ", "r": "kawa", "m": "河", "ex": "川で魚を捕ります。", "exm": "在河裡捕魚。"},
+  {"g": "場所・交通", "k": "空", "h": "そら", "r": "sora", "m": "天空", "ex": "空に鳥が飛んでいます。", "exm": "鳥在天空飛。"},
+  {"g": "時間・日期", "k": "今", "h": "いま", "r": "ima", "m": "現在", "ex": "今何時ですか。", "exm": "現在幾點？"},
+  {"g": "時間・日期", "k": "今日", "h": "きょう", "r": "kyō", "m": "今天", "ex": "今日は日曜日です。", "exm": "今天是星期日。"},
+  {"g": "時間・日期", "k": "昨日", "h": "きのう", "r": "kinō", "m": "昨天", "ex": "昨日映画を見ました。", "exm": "昨天看了電影。"},
+  {"g": "時間・日期", "k": "明日", "h": "あした", "r": "ashita", "m": "明天", "ex": "明日早く起きます。", "exm": "明天早起。"},
+  {"g": "時間・日期", "k": "明後日", "h": "あさって", "r": "asatte", "m": "後天", "ex": "明後日買い物に行きます。", "exm": "後天去購物。"},
+{"g": "時間・日期", "k": "今朝", "h": "けさ", "r": "kesa", "m": "今早", "ex": "今朝パンを食べました。", "exm": "今早吃了麵包。"},
+  {"g": "時間・日期", "k": "夕方", "h": "ゆうがた", "r": "yūgata", "m": "傍晚", "ex": "夕方公園を散歩します。", "exm": "傍晚在公園散步。"},
+  {"g": "時間・日期", "k": "朝", "h": "あさ", "r": "asa", "m": "早上", "ex": "朝ご飯を食べます。", "exm": "吃早餐。"},
+  {"g": "時間・日期", "k": "昼", "h": "ひる", "r": "hiru", "m": "中午", "ex": "昼ご飯を食べます。", "exm": "吃午餐。"},
+  {"g": "時間・日期", "k": "夜", "h": "よる", "r": "yoru", "m": "晚上", "ex": "夜は勉強します。", "exm": "晚上讀書。"},
+  {"g": "時間・日期", "k": "毎日", "h": "まいにち", "r": "mainichi", "m": "每天", "ex": "毎日日本語を勉強します。", "exm": "每天學日文。"},
+  {"g": "時間・日期", "k": "毎朝", "h": "まいあさ", "r": "maiasa", "m": "每天早上", "ex": "毎朝六時に起きます。", "exm": "每天早上六點起床。"},
+  {"g": "時間・日期", "k": "毎晩", "h": "まいばん", "r": "maiban", "m": "每晚", "ex": "毎晩本を読みます。", "exm": "每晚讀書。"},
+  {"g": "時間・日期", "k": "毎週", "h": "まいしゅう", "r": "maishū", "m": "每週", "ex": "毎週週末に映画を見ます。", "exm": "每週週末看電影。"},
+  {"g": "時間・日期", "k": "時間", "h": "じかん", "r": "jikan", "m": "時間", "ex": "時間がありません。", "exm": "沒有時間。"},
+{"g": "時間・日期", "k": "週末", "h": "しゅうまつ", "r": "shūmatsu", "m": "週末", "ex": "週末は家にいます。", "exm": "週末在家。"},
+  {"g": "時間・日期", "k": "午前", "h": "ごぜん", "r": "gozen", "m": "上午", "ex": "午前中に買い物をします。", "exm": "上午去購物。"},
+  {"g": "時間・日期", "k": "午後", "h": "ごご", "r": "gogo", "m": "下午", "ex": "午後から授業があります。", "exm": "下午開始上課。"},
+  {"g": "時間・日期", "k": "月曜日", "h": "げつようび", "r": "getsuyōbi", "m": "星期一", "ex": "月曜日に仕事があります。", "exm": "星期一有工作。"},
+  {"g": "時間・日期", "k": "火曜日", "h": "かようび", "r": "kayōbi", "m": "星期二", "ex": "火曜日は休みです。", "exm": "星期二休息。"},
+  {"g": "時間・日期", "k": "水曜日", "h": "すいようび", "r": "suiyōbi", "m": "星期三", "ex": "水曜日に友達に会います。", "exm": "星期三見朋友。"},
+  {"g": "時間・日期", "k": "木曜日", "h": "もくようび", "r": "mokuyōbi", "m": "星期四", "ex": "木曜日に予約があります。", "exm": "星期四有預約。"},
+  {"g": "時間・日期", "k": "金曜日", "h": "きんようび", "r": "kin'yōbi", "m": "星期五", "ex": "金曜日の晩ご飯は外で食べます。", "exm": "星期五晚飯在外吃。"},
+  {"g": "時間・日期", "k": "土曜日", "h": "どようび", "r": "doyōbi", "m": "星期六", "ex": "土曜日は買い物に行きます。", "exm": "星期六去購物。"},
+  {"g": "時間・日期", "k": "日曜日", "h": "にちようび", "r": "nichiyōbi", "m": "星期日", "ex": "日曜日は休みです。", "exm": "星期日休息。"},
+{"g": "時間・日期", "k": "春", "h": "はる", "r": "haru", "m": "春天", "ex": "春は桜が咲きます。", "exm": "春天櫻花盛開。"},
+  {"g": "時間・日期", "k": "夏", "h": "なつ", "r": "natsu", "m": "夏天", "ex": "夏は海へ行きます。", "exm": "夏天去海邊。"},
+  {"g": "時間・日期", "k": "秋", "h": "あき", "r": "aki", "m": "秋天", "ex": "秋は涼しいです。", "exm": "秋天很涼爽。"},
+  {"g": "時間・日期", "k": "冬", "h": "ふゆ", "r": "fuyu", "m": "冬天", "ex": "冬は雪が降ります。", "exm": "冬天會下雪。"},
+  {"g": "時間・日期", "k": "時", "h": "とき", "r": "toki", "m": "時候／小時", "ex": "暇な時に本を読みます。", "exm": "有空時讀書。"},
+  {"g": "時間・日期", "k": "分", "h": "ふん", "r": "fun", "m": "分鐘", "ex": "十分待ってください。", "exm": "請等十分鐘。"},
+  {"g": "時間・日期", "k": "年", "h": "とし", "r": "toshi", "m": "年", "ex": "来年はいい年になります。", "exm": "來年會是好年。"},
+  {"g": "數量・金額", "k": "一", "h": "いち", "r": "ichi", "m": "一", "ex": "一つください。", "exm": "請給我一個。"},
+  {"g": "數量・金額", "k": "二", "h": "に", "r": "ni", "m": "二", "ex": "二つ買います。", "exm": "買兩個。"},
+  {"g": "數量・金額", "k": "三", "h": "さん", "r": "san", "m": "三", "ex": "三人で行きます。", "exm": "三個人去。"},
+  {"g": "數量・金額", "k": "四", "h": "よん", "r": "yon", "m": "四", "ex": "四時に出発します。", "exm": "四點出發。"},
+{"g": "數量・金額", "k": "五", "h": "ご", "r": "go", "m": "五", "ex": "五つ持っています。", "exm": "帶著五個。"},
+  {"g": "數量・金額", "k": "六", "h": "ろく", "r": "roku", "m": "六", "ex": "六時に起きます。", "exm": "六點起床。"},
+  {"g": "數量・金額", "k": "七", "h": "なな", "r": "nana", "m": "七", "ex": "七人で映画を見ます。", "exm": "七個人看電影。"},
+  {"g": "數量・金額", "k": "八", "h": "はち", "r": "hachi", "m": "八", "ex": "八時に寝ます。", "exm": "八點睡覺。"},
+  {"g": "數量・金額", "k": "九", "h": "きゅう", "r": "kyū", "m": "九", "ex": "九時まで勉強します。", "exm": "讀書到九點。"},
+  {"g": "數量・金額", "k": "十", "h": "じゅう", "r": "jū", "m": "十", "ex": "十個あります。", "exm": "有十個。"},
+  {"g": "數量・金額", "k": "百", "h": "ひゃく", "r": "hyaku", "m": "百", "ex": "百円です。", "exm": "是一百日圓。"},
+  {"g": "數量・金額", "k": "千", "h": "せん", "r": "sen", "m": "千", "ex": "千円札を持っています。", "exm": "帶著一千日圓紙鈔。"},
+  {"g": "數量・金額", "k": "万", "h": "まん", "r": "man", "m": "萬", "ex": "一万円借りました。", "exm": "借了一萬日圓。"},
+  {"g": "數量・金額", "k": "円", "h": "えん", "r": "en", "m": "日圓", "ex": "この本は五百円です。", "exm": "這本書五百日圓。"},
+  {"g": "數量・金額", "k": "お金", "h": "おかね", "r": "okane", "m": "錢", "ex": "お金を持っていますか。", "exm": "有帶錢嗎？"},
+{"g": "物品・其他", "k": "本", "h": "ほん", "r": "hon", "m": "書", "ex": "本を読みます。", "exm": "讀書。"},
+  {"g": "物品・其他", "k": "雑誌", "h": "ざっし", "r": "zasshi", "m": "雜誌", "ex": "雑誌を買います。", "exm": "買雜誌。"},
+  {"g": "物品・其他", "k": "新聞", "h": "しんぶん", "r": "shinbun", "m": "報紙", "ex": "朝新聞を読みます。", "exm": "早上讀報紙。"},
+  {"g": "物品・其他", "k": "紙", "h": "かみ", "r": "kami", "m": "紙", "ex": "紙に名前を書きます。", "exm": "在紙上寫名字。"},
+  {"g": "片假名外來語", "k": "ノート", "h": "ノート", "r": "nōto", "m": "筆記本", "ex": "ノートに授業のメモを書きます。", "exm": "在筆記本上寫課堂筆記。"},
+  {"g": "片假名外來語", "k": "ペン", "h": "ペン", "r": "pen", "m": "筆", "ex": "ペンを貸してください。", "exm": "請借我一支筆。"},
+  {"g": "物品・其他", "k": "鉛筆", "h": "えんぴつ", "r": "enpitsu", "m": "鉛筆", "ex": "鉛筆で絵を描きます。", "exm": "用鉛筆畫畫。"},
+  {"g": "物品・其他", "k": "机", "h": "つくえ", "r": "tsukue", "m": "書桌", "ex": "机の上に本があります。", "exm": "書桌上有書。"},
+  {"g": "物品・其他", "k": "椅子", "h": "いす", "r": "isu", "m": "椅子", "ex": "椅子に座ります。", "exm": "坐在椅子上。"},
+  {"g": "物品・其他", "k": "鞄", "h": "かばん", "r": "kaban", "m": "袋子", "ex": "鞄に本を入れます。", "exm": "把書放進袋子。"},
+{"g": "物品・其他", "k": "傘", "h": "かさ", "r": "kasa", "m": "雨傘", "ex": "傘を持って行きます。", "exm": "帶雨傘去。"},
+  {"g": "物品・其他", "k": "鍵", "h": "かぎ", "r": "kagi", "m": "鑰匙", "ex": "鍵を忘れました。", "exm": "忘記鑰匙了。"},
+  {"g": "物品・其他", "k": "時計", "h": "とけい", "r": "tokei", "m": "時鐘／手錶", "ex": "時計を買います。", "exm": "買時鐘。"},
+  {"g": "物品・其他", "k": "写真", "h": "しゃしん", "r": "shashin", "m": "照片", "ex": "写真を撮ります。", "exm": "拍照。"},
+  {"g": "物品・其他", "k": "電話", "h": "でんわ", "r": "denwa", "m": "電話", "ex": "電話をかけます。", "exm": "打電話。"},
+  {"g": "片假名外來語", "k": "カメラ", "h": "カメラ", "r": "kamera", "m": "相機", "ex": "カメラで写真を撮ります。", "exm": "用相機拍照。"},
+  {"g": "片假名外來語", "k": "ラジオ", "h": "ラジオ", "r": "rajio", "m": "收音機", "ex": "朝ラジオを聞きます。", "exm": "早上聽收音機。"},
+  {"g": "物品・其他", "k": "服", "h": "ふく", "r": "fuku", "m": "衣服", "ex": "新しい服を買います。", "exm": "買新衣服。"},
+  {"g": "物品・其他", "k": "靴", "h": "くつ", "r": "kutsu", "m": "鞋子", "ex": "靴を磨きます。", "exm": "擦鞋子。"},
+  {"g": "物品・其他", "k": "帽子", "h": "ぼうし", "r": "bōshi", "m": "帽子", "ex": "帽子をかぶります。", "exm": "戴帽子。"},
+{"g": "物品・其他", "k": "財布", "h": "さいふ", "r": "saifu", "m": "銀包", "ex": "財布にお金を入れます。", "exm": "把錢放進銀包。"},
+  {"g": "物品・其他", "k": "眼鏡", "h": "めがね", "r": "megane", "m": "眼鏡", "ex": "眼鏡をかけて本を読みます。", "exm": "戴眼鏡讀書。"},
+  {"g": "物品・其他", "k": "手紙", "h": "てがみ", "r": "tegami", "m": "書信", "ex": "手紙を書いて送ります。", "exm": "寫信並寄出。"},
+  {"g": "物品・其他", "k": "箱", "h": "はこ", "r": "hako", "m": "盒子", "ex": "箱の中にお菓子があります。", "exm": "盒子裡有點心。"},
+  {"g": "物品・其他", "k": "仕事", "h": "しごと", "r": "shigoto", "m": "工作", "ex": "仕事は何ですか。", "exm": "做什麼工作？"},
+  {"g": "物品・其他", "k": "趣味", "h": "しゅみ", "r": "shumi", "m": "興趣", "ex": "趣味は読書です。", "exm": "興趣是讀書。"},
+  {"g": "物品・其他", "k": "名前", "h": "なまえ", "r": "namae", "m": "名字", "ex": "名前を書いてください。", "exm": "請寫名字。"},
+  {"g": "物品・其他", "k": "音楽", "h": "おんがく", "r": "ongaku", "m": "音樂", "ex": "音楽を聞きながら勉強します。", "exm": "一邊聽音樂一邊讀書。"},
+  {"g": "物品・其他", "k": "映画", "h": "えいが", "r": "eiga", "m": "電影", "ex": "週末に映画を見ます。", "exm": "週末看電影。"},
+  {"g": "物品・其他", "k": "料理", "h": "りょうり", "r": "ryōri", "m": "料理／菜", "ex": "母の料理が一番好きです。", "exm": "最喜歡媽媽做的菜。"},
+{"g": "身體", "k": "頭", "h": "あたま", "r": "atama", "m": "頭", "ex": "頭が痛いです。", "exm": "頭痛。"},
+  {"g": "身體", "k": "顔", "h": "かお", "r": "kao", "m": "臉", "ex": "顔を洗います。", "exm": "洗臉。"},
+  {"g": "身體", "k": "目", "h": "め", "r": "me", "m": "眼睛", "ex": "目が大きいです。", "exm": "眼睛很大。"},
+  {"g": "身體", "k": "耳", "h": "みみ", "r": "mimi", "m": "耳朵", "ex": "耳で音を聞きます。", "exm": "用耳朵聽聲音。"},
+  {"g": "身體", "k": "口", "h": "くち", "r": "kuchi", "m": "口", "ex": "口に水を入れます。", "exm": "把水放進嘴裡。"},
+  {"g": "身體", "k": "歯", "h": "は", "r": "ha", "m": "牙齒", "ex": "毎晩歯を磨きます。", "exm": "每晚刷牙。"},
+  {"g": "身體", "k": "手", "h": "て", "r": "te", "m": "手", "ex": "手を洗います。", "exm": "洗手。"},
+  {"g": "身體", "k": "足", "h": "あし", "r": "ashi", "m": "腳", "ex": "足が痛いです。", "exm": "腳痛。"},
+  {"g": "動植物", "k": "犬", "h": "いぬ", "r": "inu", "m": "狗", "ex": "犬が庭で走っています。", "exm": "狗在院子跑。"},
+  {"g": "動植物", "k": "猫", "h": "ねこ", "r": "neko", "m": "貓", "ex": "猫が机の上にいます。", "exm": "貓在書桌上。"},
+  {"g": "動植物", "k": "鳥", "h": "とり", "r": "tori", "m": "鳥", "ex": "鳥が空を飛んでいます。", "exm": "鳥在天空飛。"},
+{"g": "動植物", "k": "花", "h": "はな", "r": "hana", "m": "花", "ex": "花が庭に咲いています。", "exm": "花在庭院盛開。"},
+  {"g": "動植物", "k": "木", "h": "き", "r": "ki", "m": "樹", "ex": "木の下で休みます。", "exm": "在樹下休息。"},
+  {"g": "動植物", "k": "馬", "h": "うま", "r": "uma", "m": "馬", "ex": "馬が草原を走っています。", "exm": "馬在草原奔跑。"},
+  {"g": "動植物", "k": "牛", "h": "うし", "r": "ushi", "m": "牛", "ex": "牛が牧草を食べています。", "exm": "牛在吃草。"},
+  {"g": "動植物", "k": "虫", "h": "むし", "r": "mushi", "m": "蟲", "ex": "虫が葉の上にとまっています。", "exm": "蟲停在葉子上。"},
+  {"g": "動植物", "k": "草", "h": "くさ", "r": "kusa", "m": "草", "ex": "草が野原に生えています。", "exm": "草長在原野。"},
+  {"g": "片假名外來語", "k": "アパート", "h": "アパート", "r": "apāto", "m": "公寓", "ex": "アパートに住んでいます。", "exm": "住在公寓。"},
+  {"g": "片假名外來語", "k": "マンション", "h": "マンション", "r": "manshon", "m": "公寓大廈", "ex": "マンションは駅の近くです。", "exm": "公寓大廈在車站附近。"},
+  {"g": "片假名外來語", "k": "エレベーター", "h": "エレベーター", "r": "erebētā", "m": "電梯", "ex": "エレベーターで上がります。", "exm": "坐電梯上去。"},
+  {"g": "片假名外來語", "k": "エスカレーター", "h": "エスカレーター", "r": "esukarētā", "m": "扶手電梯", "ex": "エスカレーターがあります。", "exm": "有扶手電梯。"},
+{"g": "片假名外來語", "k": "ガラス", "h": "ガラス", "r": "garasu", "m": "玻璃", "ex": "窓はガラスです。", "exm": "窗是玻璃做的。"},
+  {"g": "片假名外來語", "k": "ドア", "h": "ドア", "r": "doa", "m": "門", "ex": "ドアを開けてください。", "exm": "請開門。"},
+  {"g": "片假名外來語", "k": "ビル", "h": "ビル", "r": "biru", "m": "大廈", "ex": "あのビルは高いです。", "exm": "那座大廈很高。"},
+  {"g": "片假名外來語", "k": "デパート", "h": "デパート", "r": "depāto", "m": "百貨公司", "ex": "デパートで買い物します。", "exm": "在百貨公司購物。"},
+  {"g": "片假名外來語", "k": "コンビニ", "h": "コンビニ", "r": "konbini", "m": "便利店", "ex": "コンビニでおにぎりを買います。", "exm": "在便利店買飯糰。"},
+  {"g": "片假名外來語", "k": "タクシー", "h": "タクシー", "r": "takushī", "m": "的士", "ex": "タクシーで家に帰ります。", "exm": "坐的士回家。"},
+  {"g": "片假名外來語", "k": "トラック", "h": "トラック", "r": "torakku", "m": "貨車", "ex": "トラックが荷物を運びます。", "exm": "貨車運送貨物。"},
+  {"g": "片假名外來語", "k": "ホーム", "h": "ホーム", "r": "hōmu", "m": "月台", "ex": "ホームで電車を待ちます。", "exm": "在月台等電車。"},
+  {"g": "片假名外來語", "k": "テレビ", "h": "テレビ", "r": "terebi", "m": "電視", "ex": "テレビを見ます。", "exm": "看電視。"},
+  {"g": "片假名外來語", "k": "パソコン", "h": "パソコン", "r": "pasokon", "m": "個人電腦", "ex": "パソコンで仕事をします。", "exm": "用個人電腦工作。"},
+{"g": "片假名外來語", "k": "スマートフォン", "h": "スマートフォン", "r": "sumātofon", "m": "智能手機", "ex": "スマートフォンを持っています。", "exm": "擁有智能手機。"},
+  {"g": "片假名外來語", "k": "ビデオ", "h": "ビデオ", "r": "bideo", "m": "錄影機", "ex": "ビデオで映画を撮ります。", "exm": "用錄影機拍電影。"},
+  {"g": "片假名外來語", "k": "マイク", "h": "マイク", "r": "maiku", "m": "咪高峰", "ex": "マイクで話します。", "exm": "用咪高峰說話。"},
+  {"g": "片假名外來語", "k": "ステレオ", "h": "ステレオ", "r": "suterereo", "m": "音響", "ex": "ステレオで音楽を聞きます。", "exm": "用音響聽音樂。"},
+  {"g": "片假名外來語", "k": "ベッド", "h": "ベッド", "r": "beddo", "m": "床", "ex": "ベッドで眠ります。", "exm": "在床上睡覺。"},
+  {"g": "片假名外來語", "k": "ソファ", "h": "ソファ", "r": "sofa", "m": "沙發", "ex": "ソファに座ります。", "exm": "坐在沙發上。"},
+  {"g": "片假名外來語", "k": "テーブル", "h": "テーブル", "r": "tēburu", "m": "桌子", "ex": "テーブルの上に本があります。", "exm": "桌子上有書。"},
+  {"g": "片假名外來語", "k": "カーテン", "h": "カーテン", "r": "kāten", "m": "窗簾", "ex": "カーテンを閉めます。", "exm": "關上窗簾。"},
+  {"g": "片假名外來語", "k": "タオル", "h": "タオル", "r": "taoru", "m": "毛巾", "ex": "タオルで手を拭きます。", "exm": "用毛巾擦手。"},
+  {"g": "片假名外來語", "k": "マスク", "h": "マスク", "r": "masuku", "m": "口罩", "ex": "マスクをつけています。", "exm": "戴着口罩。"},
+{"g": "片假名外來語", "k": "スプーン", "h": "スプーン", "r": "supūn", "m": "湯匙", "ex": "スプーンでスープを飲みます。", "exm": "用湯匙喝湯。"},
+  {"g": "片假名外來語", "k": "フォーク", "h": "フォーク", "r": "fōku", "m": "叉", "ex": "フォークでパンを食べます。", "exm": "用叉吃麵包。"},
+  {"g": "片假名外來語", "k": "ナイフ", "h": "ナイフ", "r": "naifu", "m": "刀", "ex": "ナイフでチーズを切ります。", "exm": "用刀切芝士。"},
+  {"g": "片假名外來語", "k": "メニュー", "h": "メニュー", "r": "menyū", "m": "菜單", "ex": "メニューを見てください。", "exm": "請看菜單。"},
+  {"g": "片假名外來語", "k": "チケット", "h": "チケット", "r": "chiketto", "m": "票", "ex": "チケットを買いました。", "exm": "買了票。"},
+  {"g": "片假名外來語", "k": "ネクタイ", "h": "ネクタイ", "r": "nekutai", "m": "領帶", "ex": "ネクタイを締めます。", "exm": "打領帶。"},
+  {"g": "片假名外來語", "k": "シャツ", "h": "シャツ", "r": "shatsu", "m": "襯衫", "ex": "白いシャツを着ています。", "exm": "穿着白色襯衫。"},
+  {"g": "片假名外來語", "k": "ズボン", "h": "ズボン", "r": "zubon", "m": "長褲", "ex": "ズボンをはきます。", "exm": "穿長褲。"},
+  {"g": "片假名外來語", "k": "スカート", "h": "スカート", "r": "sukāto", "m": "裙子", "ex": "赤いスカートを履いています。", "exm": "穿着紅色裙子。"},
+  {"g": "片假名外來語", "k": "コート", "h": "コート", "r": "kōto", "m": "外套", "ex": "寒いのでコートを着ます。", "exm": "因為冷，穿上外套。"},
+{"g": "片假名外來語", "k": "チーズ", "h": "チーズ", "r": "chīzu", "m": "芝士", "ex": "チーズが好きです。", "exm": "喜歡芝士。"},
+  {"g": "片假名外來語", "k": "バター", "h": "バター", "r": "batā", "m": "牛油", "ex": "パンにバターを塗ります。", "exm": "在麵包上塗牛油。"},
+  {"g": "片假名外來語", "k": "ヨーグルト", "h": "ヨーグルト", "r": "yōguruto", "m": "乳酪", "ex": "ヨーグルトを食べます。", "exm": "吃乳酪。"},
+  {"g": "片假名外來語", "k": "ケーキ", "h": "ケーキ", "r": "kēki", "m": "蛋糕", "ex": "誕生日にケーキを食べます。", "exm": "生日時吃蛋糕。"},
+  {"g": "片假名外來語", "k": "チョコレート", "h": "チョコレート", "r": "chokorēto", "m": "朱古力", "ex": "チョコレートをもらいました。", "exm": "收到朱古力。"},
+  {"g": "片假名外來語", "k": "サンドイッチ", "h": "サンドイッチ", "r": "sandoicchi", "m": "三明治", "ex": "サンドイッチを買います。", "exm": "買三明治。"},
+  {"g": "片假名外來語", "k": "ハンバーガー", "h": "ハンバーガー", "r": "hanbāgā", "m": "漢堡", "ex": "ハンバーガーを食べました。", "exm": "吃了漢堡。"},
+  {"g": "片假名外來語", "k": "サラダ", "h": "サラダ", "r": "sarada", "m": "沙律", "ex": "サラダを作ります。", "exm": "做沙律。"},
+  {"g": "片假名外來語", "k": "カレー", "h": "カレー", "r": "karē", "m": "咖喱", "ex": "カレーライスを食べます。", "exm": "吃咖喱飯。"},
+  {"g": "片假名外來語", "k": "ミルク", "h": "ミルク", "r": "miruku", "m": "牛奶", "ex": "ミルクを飲みます。", "exm": "喝牛奶。"},
+{"g": "片假名外來語", "k": "サラリーマン", "h": "サラリーマン", "r": "sararīman", "m": "上班族", "ex": "父はサラリーマンです。", "exm": "爸爸是上班族。"},
+  {"g": "片假名外來語", "k": "アルバイト", "h": "アルバイト", "r": "arubaito", "m": "兼職", "ex": "アルバイトをしています。", "exm": "在做兼職。"},
+  {"g": "片假名外來語", "k": "ペット", "h": "ペット", "r": "petto", "m": "寵物", "ex": "うちにペットがいます。", "exm": "家裡有寵物。"},
+  {"g": "片假名外來語", "k": "スポーツ", "h": "スポーツ", "r": "supōtsu", "m": "運動", "ex": "スポーツが好きです。", "exm": "喜歡運動。"},
+  {"g": "片假名外來語", "k": "テニス", "h": "テニス", "r": "tenisu", "m": "網球", "ex": "テニスをします。", "exm": "打網球。"},
+  {"g": "片假名外來語", "k": "サッカー", "h": "サッカー", "r": "sakkā", "m": "足球", "ex": "サッカーを見ます。", "exm": "看足球。"},
+  {"g": "片假名外來語", "k": "パーティー", "h": "パーティー", "r": "pātī", "m": "派對", "ex": "パーティーに行きます。", "exm": "去派對。"},
+  {"g": "片假名外來語", "k": "ニュース", "h": "ニュース", "r": "nyūsu", "m": "新聞", "ex": "ニュースを聞きます。", "exm": "聽新聞。"},
+  {"g": "片假名外來語", "k": "アメリカ", "h": "アメリカ", "r": "amerika", "m": "美國", "ex": "アメリカへ行きたいです。", "exm": "想去美國。"},
+  {"g": "片假名外來語", "k": "フランス", "h": "フランス", "r": "furansu", "m": "法國", "ex": "フランスはおしゃれな国です。", "exm": "法國是時尚的國家。"},
+{"g": "天気・自然", "k": "天気", "h": "てんき", "r": "tenki", "m": "天氣", "ex": "今日はいい天気です。", "exm": "今天天氣很好。"},
+  {"g": "天気・自然", "k": "雨", "h": "あめ", "r": "ame", "m": "雨", "ex": "明日は雨が降ります。", "exm": "明天會下雨。"},
+  {"g": "天気・自然", "k": "雪", "h": "ゆき", "r": "yuki", "m": "雪", "ex": "冬に雪が降ります。", "exm": "冬天會下雪。"},
+  {"g": "天気・自然", "k": "風", "h": "かぜ", "r": "kaze", "m": "風", "ex": "強い風が吹いています。", "exm": "吹著強風。"},
+  {"g": "天気・自然", "k": "雲", "h": "くも", "r": "kumo", "m": "雲", "ex": "空に黒い雲があります。", "exm": "天空有烏雲。"},
+  {"g": "健康・身體", "k": "病気", "h": "びょうき", "r": "byōki", "m": "生病／疾病", "ex": "病気で学校を休みます。", "exm": "因為生病請假不上學。"},
+  {"g": "健康・身體", "k": "薬", "h": "くすり", "r": "kusuri", "m": "藥", "ex": "食後に薬を飲みます。", "exm": "飯後吃藥。"},
+  {"g": "健康・身體", "k": "体", "h": "からだ", "r": "karada", "m": "身體", "ex": "毎朝体を動かします。", "exm": "每天早上活動身體。"},
+  {"g": "健康・身體", "k": "背", "h": "せ", "r": "se", "m": "背部／身高", "ex": "背が高いです。", "exm": "個子很高。"},
+  {"g": "健康・身體", "k": "腹", "h": "はら", "r": "hara", "m": "肚子", "ex": "腹が空きました。", "exm": "肚子餓了。"},
+{"g": "生活・抽象", "k": "声", "h": "こえ", "r": "koe", "m": "聲音", "ex": "大きい声で話します。", "exm": "用大聲說話。"},
+  {"g": "生活・抽象", "k": "色", "h": "いろ", "r": "iro", "m": "顏色", "ex": "この色が好きです。", "exm": "喜歡這個顏色。"},
+  {"g": "生活・抽象", "k": "音", "h": "おと", "r": "oto", "m": "聲音／聲響", "ex": "電車の音がします。", "exm": "有電车的聲音。"},
+  {"g": "生活・抽象", "k": "歌", "h": "うた", "r": "uta", "m": "歌", "ex": "歌を歌います。", "exm": "唱歌。"},
+  {"g": "生活・抽象", "k": "話", "h": "はなし", "r": "hanashi", "m": "話／故事", "ex": "面白い話を聞きました。", "exm": "聽了有趣的故事。"},
+  {"g": "學習・學校", "k": "問題", "h": "もんだい", "r": "mondai", "m": "問題", "ex": "この問題は簡単です。", "exm": "這個問題很簡單。"},
+  {"g": "學習・學校", "k": "答え", "h": "こたえ", "r": "kotae", "m": "答案", "ex": "答えを書いてください。", "exm": "請寫出答案。"},
+  {"g": "學習・學校", "k": "意味", "h": "いみ", "r": "imi", "m": "意思／意義", "ex": "この言葉の意味は何ですか。", "exm": "這個詞的意思是什麼？"},
+  {"g": "學習・學校", "k": "言葉", "h": "ことば", "r": "kotoba", "m": "詞語／語言", "ex": "新しい言葉を覚えます。", "exm": "記住新詞語。"},
+  {"g": "學習・學校", "k": "漢字", "h": "かんじ", "r": "kanji", "m": "漢字", "ex": "漢字を練習します。", "exm": "練習漢字。"},
+{"g": "學習・學校", "k": "質問", "h": "しつもん", "r": "shitsumon", "m": "問題／提問", "ex": "先生に質問します。", "exm": "向老師提問。"},
+  {"g": "學習・學校", "k": "宿題", "h": "しゅくだい", "r": "shukudai", "m": "功課／作業", "ex": "夜宿題をします。", "exm": "晚上做功課。"},
+  {"g": "學習・學校", "k": "試験", "h": "しけん", "r": "shiken", "m": "考試", "ex": "明日試験があります。", "exm": "明天有考試。"},
+  {"g": "學習・學校", "k": "授業", "h": "じゅぎょう", "r": "jugyō", "m": "課堂／上課", "ex": "九時に授業が始まります。", "exm": "九點開始上課。"},
+  {"g": "學習・學校", "k": "休み", "h": "やすみ", "r": "yasumi", "m": "休息／假期", "ex": "日曜日は休みです。", "exm": "星期日休息。"},
+  {"g": "場所・交通", "k": "旅行", "h": "りょこう", "r": "ryokō", "m": "旅行", "ex": "夏休みに旅行します。", "exm": "暑假去旅行。"},
+  {"g": "物品・其他", "k": "荷物", "h": "にもつ", "r": "nimotsu", "m": "行李", "ex": "荷物を持ちます。", "exm": "拿行李。"},
+  {"g": "場所・交通", "k": "切符", "h": "きっぷ", "r": "kippu", "m": "車票", "ex": "切符を買います。", "exm": "買車票。"},
+  {"g": "場所・交通", "k": "地図", "h": "ちず", "r": "chizu", "m": "地圖", "ex": "地図を見て歩きます。", "exm": "看地圖走路。"},
+  {"g": "場所・交通", "k": "橋", "h": "はし", "r": "hashi", "m": "橋", "ex": "橋を渡ります。", "exm": "過橋。"},
+{"g": "場所・交通", "k": "交差点", "h": "こうさてん", "r": "kōsaten", "m": "十字路口", "ex": "交差点を右に曲がります。", "exm": "在十字路口右轉。"},
+  {"g": "場所・交通", "k": "信号", "h": "しんごう", "r": "shingō", "m": "紅綠燈", "ex": "信号で止まります。", "exm": "在紅綠燈前停下。"},
+  {"g": "場所・交通", "k": "角", "h": "かど", "r": "kado", "m": "轉角", "ex": "角を曲がってください。", "exm": "請在轉角轉彎。"},
+  {"g": "時間・日期", "k": "今年", "h": "ことし", "r": "kotoshi", "m": "今年", "ex": "今年は忙しかったです。", "exm": "今年很忙。"},
+  {"g": "時間・日期", "k": "去年", "h": "きょねん", "r": "kyonen", "m": "去年", "ex": "去年日本へ行きました。", "exm": "去年去了日本。"},
+  {"g": "時間・日期", "k": "来年", "h": "らいねん", "r": "rainen", "m": "明年", "ex": "来年大学に入ります。", "exm": "明年進大學。"},
+  {"g": "時間・日期", "k": "今月", "h": "こんげつ", "r": "kongetsu", "m": "本月", "ex": "今月は残業が多いです。", "exm": "這個月加班很多。"},
+  {"g": "時間・日期", "k": "先月", "h": "せんげつ", "r": "sengetsu", "m": "上個月", "ex": "先月旅行しました。", "exm": "上個月去旅行了。"},
+  {"g": "時間・日期", "k": "来月", "h": "らいげつ", "r": "raigetsu", "m": "下個月", "ex": "来月試験があります。", "exm": "下個月有考試。"},
+  {"g": "時間・日期", "k": "今週", "h": "こんしゅう", "r": "konshū", "m": "本週", "ex": "今週は暇です。", "exm": "這週有空。"},
+{"g": "時間・日期", "k": "先週", "h": "せんしゅう", "r": "senshū", "m": "上週", "ex": "先週映画を見ました。", "exm": "上週看了電影。"},
+  {"g": "時間・日期", "k": "来週", "h": "らいしゅう", "r": "raishū", "m": "下週", "ex": "来週会議があります。", "exm": "下週有會議。"},
+  {"g": "時間・日期", "k": "一昨日", "h": "おととい", "r": "ototoi", "m": "前天", "ex": "一昨日友達に会いました。", "exm": "前天見了朋友。"},
+  {"g": "食物・飲物", "k": "朝ご飯", "h": "あさごはん", "r": "asagohan", "m": "早餐", "ex": "朝ご飯を食べます。", "exm": "吃早餐。"},
+  {"g": "食物・飲物", "k": "昼ご飯", "h": "ひるごはん", "r": "hirugohan", "m": "午餐", "ex": "昼ご飯はラーメンです。", "exm": "午餐吃拉麵。"},
+  {"g": "食物・飲物", "k": "晩ご飯", "h": "ばんごはん", "r": "bangohan", "m": "晚餐", "ex": "晩ご飯を作ります。", "exm": "做晚餐。"},
+  {"g": "食物・飲物", "k": "紅茶", "h": "こうちゃ", "r": "kōcha", "m": "紅茶", "ex": "紅茶を飲みます。", "exm": "喝紅茶。"},
+  {"g": "物品・其他", "k": "切手", "h": "きって", "r": "kitte", "m": "郵票", "ex": "切手を買います。", "exm": "買郵票。"},
+  {"g": "物品・其他", "k": "辞書", "h": "じしょ", "r": "jisho", "m": "字典", "ex": "辞書で言葉を調べます。", "exm": "用字典查詞語。"},
+  {"g": "物品・其他", "k": "作文", "h": "さくぶん", "r": "sakubun", "m": "作文", "ex": "作文を書きます。", "exm": "寫作文。"},
+{"g": "健康・身體", "k": "風邪", "h": "かぜ", "r": "kaze", "m": "感冒", "ex": "風邪を引きました。", "exm": "感冒了。"},
+  {"g": "物品・其他", "k": "電気", "h": "でんき", "r": "denki", "m": "電燈／電", "ex": "電気をつけます。", "exm": "開燈。"},
+  {"g": "物品・其他", "k": "窓", "h": "まど", "r": "mado", "m": "窗戶", "ex": "窓を開けます。", "exm": "開窗。"},
+  {"g": "物品・其他", "k": "誕生日", "h": "たんじょうび", "r": "tanjobi", "m": "生日", "ex": "誕生日にケーキを食べます。", "exm": "生日吃蛋糕。"},
+  {"g": "生活・抽象", "k": "国", "h": "くに", "r": "kuni", "m": "國家", "ex": "国へ帰ります。", "exm": "回國。"},
+  {"g": "生活・抽象", "k": "町", "h": "まち", "r": "machi", "m": "城鎮／街道", "ex": "静かな町です。", "exm": "是很安靜的城鎮。"},
+  {"g": "生活・抽象", "k": "世界", "h": "せかい", "r": "sekai", "m": "世界", "ex": "世界を旅行したいです。", "exm": "想去世界旅行。"},
+  {"g": "生活・抽象", "k": "味", "h": "あじ", "r": "aji", "m": "味道", "ex": "いい味です。", "exm": "味道很好。"},
+  {"g": "生活・抽象", "k": "方", "h": "かた", "r": "kata", "m": "位（敬稱）／方法", "ex": "あの方は先生です。", "exm": "那位是老師。"},
+  {"g": "生活・抽象", "k": "物", "h": "もの", "r": "mono", "m": "東西／物品", "ex": "買い物をします。", "exm": "去購物。"},
+{"g": "生活・抽象", "k": "事", "h": "こと", "r": "koto", "m": "事情", "ex": "大切な事があります。", "exm": "有重要的事。"},
+  {"g": "生活・抽象", "k": "所", "h": "ところ", "r": "tokoro", "m": "地方", "ex": "静かな所へ行きたいです。", "exm": "想去安靜的地方。"},
+  {"g": "生活・抽象", "k": "予定", "h": "よてい", "r": "yotei", "m": "預定／行程", "ex": "週末の予定は何ですか。", "exm": "週末的行程是什麼？"},
+  {"g": "生活・抽象", "k": "約束", "h": "やくそく", "r": "yakusoku", "m": "約定", "ex": "友達と約束があります。", "exm": "和朋友有約定。"},
+  {"g": "生活・抽象", "k": "練習", "h": "れんしゅう", "r": "renshū", "m": "練習", "ex": "毎日漢字を練習します。", "exm": "每天練習漢字。"},
+  {"g": "生活・抽象", "k": "勉強", "h": "べんきょう", "r": "benkyō", "m": "學習", "ex": "日本語を勉強します。", "exm": "學習日語。"},
+  {"g": "生活・抽象", "k": "結婚", "h": "けっこん", "r": "kekkon", "m": "結婚", "ex": "来年結婚します。", "exm": "明年結婚。"},
+  {"g": "生活・抽象", "k": "買い物", "h": "かいもの", "r": "kaimono", "m": "購物", "ex": "日曜日に買い物をします。", "exm": "星期日去購物。"},
+  {"g": "生活・抽象", "k": "散歩", "h": "さんぽ", "r": "sanpo", "m": "散步", "ex": "公園を散歩します。", "exm": "在公園散步。"},
+  {"g": "生活・抽象", "k": "運転", "h": "うんてん", "r": "unten", "m": "駕駛", "ex": "車を運転します。", "exm": "開車。"},
+{"g": "生活・抽象", "k": "洗濯", "h": "せんたく", "r": "sentaku", "m": "洗衣服", "ex": "週末に洗濯します。", "exm": "週末洗衣服。"},
+  {"g": "生活・抽象", "k": "掃除", "h": "そうじ", "r": "sōji", "m": "打掃", "ex": "部屋を掃除します。", "exm": "打掃房間。"},
+  {"g": "生活・抽象", "k": "水泳", "h": "すいえい", "r": "suiei", "m": "游泳", "ex": "水泳が好きです。", "exm": "喜歡游泳。"},
+  {"g": "生活・抽象", "k": "留学", "h": "りゅうがく", "r": "ryūgaku", "m": "留學", "ex": "日本へ留学します。", "exm": "去日本留學。"},
+  {"g": "生活・抽象", "k": "説明", "h": "せつめい", "r": "setsumei", "m": "說明", "ex": "ルールを説明します。", "exm": "說明規則。"},
+  {"g": "生活・抽象", "k": "準備", "h": "じゅんび", "r": "junbi", "m": "準備", "ex": "旅行の準備をします。", "exm": "準備旅行。"},
+  {"g": "生活・抽象", "k": "注意", "h": "ちゅうい", "r": "chūi", "m": "注意", "ex": "車に注意してください。", "exm": "請注意車輛。"},
+  {"g": "生活・抽象", "k": "休日", "h": "きゅうじつ", "r": "kyūjitsu", "m": "假日", "ex": "休日は家で休みます。", "exm": "假日待在家休息。"},
+  {"g": "生活・抽象", "k": "半分", "h": "はんぶん", "r": "hanbun", "m": "一半", "ex": "ケーキを半分食べました。", "exm": "吃了一半蛋糕。"},
+  {"g": "生活・抽象", "k": "全部", "h": "ぜんぶ", "r": "zenbu", "m": "全部", "ex": "宿題を全部終わりました。", "exm": "功課全部做完了。"},
+{"g": "生活・抽象", "k": "一番", "h": "いちばん", "r": "ichiban", "m": "最／第一", "ex": "これが一番好きです。", "exm": "最喜歡這個。"},
+  {"g": "生活・抽象", "k": "両方", "h": "りょうほう", "r": "ryōhō", "m": "兩者／雙方", "ex": "両方買います。", "exm": "兩個都買。"},
+  {"g": "生活・抽象", "k": "普通", "h": "ふつう", "r": "futsū", "m": "普通／一般", "ex": "普通の電車に乗ります。", "exm": "搭普通電車。"},
+  {"g": "生活・抽象", "k": "特別", "h": "とくべつ", "r": "tokubetsu", "m": "特別", "ex": "今日は特別な日です。", "exm": "今天是特別的日子。"}
+];
+const VERBS = [
+  {"g": "五段動詞", "k": "買う", "h": "かう", "masu": "買います", "r": "kau", "m": "買", "te": "買って", "ex": "スーパーで野菜を買います。", "exm": "在超市買蔬菜。"},
+  {"g": "五段動詞", "k": "書く", "h": "かく", "masu": "書きます", "r": "kaku", "m": "寫", "te": "書いて", "ex": "名前を紙に書きます。", "exm": "把名字寫在紙上。"},
+  {"g": "五段動詞", "k": "聞く", "h": "きく", "masu": "聞きます", "r": "kiku", "m": "聽／問", "te": "聞いて", "ex": "音楽を聞きます。", "exm": "聽音樂。"},
+  {"g": "五段動詞", "k": "話す", "h": "はなす", "masu": "話します", "r": "hanasu", "m": "說", "te": "話して", "ex": "友達と話します。", "exm": "跟朋友說話。"},
+  {"g": "五段動詞", "k": "待つ", "h": "まつ", "masu": "待ちます", "r": "matsu", "m": "等候", "te": "待って", "ex": "駅で友達を待ちます。", "exm": "在車站等朋友。"},
+{"g": "五段動詞", "k": "飲む", "h": "のむ", "masu": "飲みます", "r": "nomu", "m": "喝", "te": "飲んで", "ex": "水を飲みます。", "exm": "喝水。"},
+  {"g": "五段動詞", "k": "読む", "h": "よむ", "masu": "読みます", "r": "yomu", "m": "讀", "te": "読んで", "ex": "本を読みます。", "exm": "讀書。"},
+  {"g": "五段動詞", "k": "呼ぶ", "h": "よぶ", "masu": "呼びます", "r": "yobu", "m": "呼叫", "te": "呼んで", "ex": "店員を呼びます。", "exm": "呼叫店員。"},
+  {"g": "五段動詞", "k": "帰る", "h": "かえる", "masu": "帰ります", "r": "kaeru", "m": "回去", "te": "帰って", "ex": "家へ帰ります。", "exm": "回家。"},
+  {"g": "五段動詞", "k": "走る", "h": "はしる", "masu": "走ります", "r": "hashiru", "m": "跑", "te": "走って", "ex": "公園で走ります。", "exm": "在公園跑。"},
+  {"g": "五段動詞", "k": "作る", "h": "つくる", "masu": "作ります", "r": "tsukuru", "m": "做／製作", "te": "作って", "ex": "料理を作ります。", "exm": "做料理。"},
+  {"g": "五段動詞", "k": "持つ", "h": "もつ", "masu": "持ちます", "r": "motsu", "m": "拿／帶", "te": "持って", "ex": "傘を持っています。", "exm": "帶著傘。"},
+  {"g": "五段動詞", "k": "死ぬ", "h": "しぬ", "masu": "死にます", "r": "shinu", "m": "死", "te": "死んで", "ex": "祖父は去年死にました。", "exm": "爺爺去年去世了。"},
+{"g": "五段動詞", "k": "遊ぶ", "h": "あそぶ", "masu": "遊びます", "r": "asobu", "m": "玩", "te": "遊んで", "ex": "子供と遊びます。", "exm": "跟小孩玩。"},
+  {"g": "五段動詞", "k": "洗う", "h": "あらう", "masu": "洗います", "r": "arau", "m": "洗", "te": "洗って", "ex": "服を洗います。", "exm": "洗衣服。"},
+  {"g": "五段動詞", "k": "泳ぐ", "h": "およぐ", "masu": "泳ぎます", "r": "oyogu", "m": "游泳", "te": "泳いで", "ex": "プールで泳ぎます。", "exm": "在泳池游泳。"},
+  {"g": "五段動詞", "k": "急ぐ", "h": "いそぐ", "masu": "急ぎます", "r": "isogu", "m": "趕快", "te": "急いで", "ex": "急いで学校へ行きます。", "exm": "趕快上學。"},
+  {"g": "五段動詞", "k": "飛ぶ", "h": "とぶ", "masu": "飛びます", "r": "tobu", "m": "飛", "te": "飛んで", "ex": "鳥が空を飛びます。", "exm": "鳥在天空飛。"},
+  {"g": "五段動詞", "k": "ある", "h": "ある", "masu": "あります", "r": "aru", "m": "有（物品）", "te": "あって", "ex": "部屋に机があります。", "exm": "房間裡有書桌。"},
+  {"g": "五段動詞", "k": "行く", "h": "いく", "masu": "行きます", "r": "iku", "m": "去", "te": "行って", "ex": "学校へ行きます。", "exm": "去學校。"},
+  {"g": "五段動詞", "k": "歩く", "h": "あるく", "masu": "歩きます", "r": "aruku", "m": "走路", "te": "歩いて", "ex": "道を歩きます。", "exm": "走路。"},
+{"g": "五段動詞", "k": "歌う", "h": "うたう", "masu": "歌います", "r": "utau", "m": "唱歌", "te": "歌って", "ex": "歌を歌います。", "exm": "唱歌。"},
+  {"g": "五段動詞", "k": "使う", "h": "つかう", "masu": "使います", "r": "tsukau", "m": "使用", "te": "使って", "ex": "ペンを使います。", "exm": "使用筆。"},
+  {"g": "五段動詞", "k": "入る", "h": "はいる", "masu": "入ります", "r": "hairu", "m": "進入", "te": "入って", "ex": "部屋に入ります。", "exm": "進入房間。"},
+  {"g": "五段動詞", "k": "立つ", "h": "たつ", "masu": "立ちます", "r": "tatsu", "m": "站立", "te": "立って", "ex": "机の前に立ちます。", "exm": "站在書桌前。"},
+  {"g": "五段動詞", "k": "貸す", "h": "かす", "masu": "貸します", "r": "kasu", "m": "借給", "te": "貸して", "ex": "本を貸します。", "exm": "借書給人。"},
+  {"g": "五段動詞", "k": "売る", "h": "うる", "masu": "売ります", "r": "uru", "m": "賣", "te": "売って", "ex": "店で売っています。", "exm": "店裡在賣。"},
+  {"g": "五段動詞", "k": "払う", "h": "はらう", "masu": "払います", "r": "harau", "m": "付款", "te": "払って", "ex": "お金を払います。", "exm": "付款。"},
+  {"g": "五段動詞", "k": "拾う", "h": "ひろう", "masu": "拾います", "r": "hirou", "m": "拾取", "te": "拾って", "ex": "落とした鍵を拾います。", "exm": "撿起掉落的鑰匙。"},
+{"g": "一段動詞", "k": "見る", "h": "みる", "masu": "見ます", "r": "miru", "m": "看", "te": "見て", "ex": "映画を見ます。", "exm": "看電影。"},
+  {"g": "一段動詞", "k": "食べる", "h": "たべる", "masu": "食べます", "r": "taberu", "m": "吃", "te": "食べて", "ex": "ご飯を食べます。", "exm": "吃飯。"},
+  {"g": "一段動詞", "k": "寝る", "h": "ねる", "masu": "寝ます", "r": "neru", "m": "睡覺", "te": "寝て", "ex": "夜十一時に寝ます。", "exm": "晚上十一點睡覺。"},
+  {"g": "一段動詞", "k": "起きる", "h": "おきる", "masu": "起きます", "r": "okiru", "m": "起床", "te": "起きて", "ex": "六時に起きます。", "exm": "六點起床。"},
+  {"g": "一段動詞", "k": "出る", "h": "でる", "masu": "出ます", "r": "deru", "m": "離開／出來", "te": "出て", "ex": "家を出ます。", "exm": "離開家。"},
+  {"g": "一段動詞", "k": "いる", "h": "いる", "masu": "います", "r": "iru", "m": "有（人／動物）", "te": "いて", "ex": "猫が庭にいます。", "exm": "貓在院子裡。"},
+  {"g": "一段動詞", "k": "教える", "h": "おしえる", "masu": "教えます", "r": "oshieru", "m": "教", "te": "教えて", "ex": "日本語を教えます。", "exm": "教日語。"},
+  {"g": "一段動詞", "k": "考える", "h": "かんがえる", "masu": "考えます", "r": "kangaeru", "m": "思考", "te": "考えて", "ex": "答えを考えます。", "exm": "思考答案。"},
+{"g": "一段動詞", "k": "開ける", "h": "あける", "masu": "開けます", "r": "akeru", "m": "打開", "te": "開けて", "ex": "窓を開けます。", "exm": "打開窗。"},
+  {"g": "一段動詞", "k": "閉める", "h": "しめる", "masu": "閉めます", "r": "shimeru", "m": "關上", "te": "閉めて", "ex": "ドアを閉めます。", "exm": "關上門。"},
+  {"g": "一段動詞", "k": "借りる", "h": "かりる", "masu": "借ります", "r": "kariru", "m": "借入", "te": "借りて", "ex": "本を借ります。", "exm": "借入書。"},
+  {"g": "一段動詞", "k": "降りる", "h": "おりる", "masu": "降ります", "r": "oriru", "m": "下車／下來", "te": "降りて", "ex": "電車を降ります。", "exm": "下電車。"},
+  {"g": "一段動詞", "k": "着る", "h": "きる", "masu": "着ます", "r": "kiru", "m": "穿（上衣）", "te": "着て", "ex": "新しい服を着ます。", "exm": "穿新衣服。"},
+  {"g": "一段動詞", "k": "忘れる", "h": "わすれる", "masu": "忘れます", "r": "wasureru", "m": "忘記", "te": "忘れて", "ex": "名前を忘れました。", "exm": "忘記名字了。"},
+  {"g": "一段動詞", "k": "落ちる", "h": "おちる", "masu": "落ちます", "r": "ochiru", "m": "掉落", "te": "落ちて", "ex": "りんごが落ちました。", "exm": "蘋果掉下來了。"},
+  {"g": "一段動詞", "k": "見せる", "h": "みせる", "masu": "見せます", "r": "miseru", "m": "給人看", "te": "見せて", "ex": "写真を見せます。", "exm": "給人看照片。"},
+{"g": "一段動詞", "k": "できる", "h": "できる", "masu": "できます", "r": "dekiru", "m": "會／能做好", "te": "できて", "ex": "料理ができます。", "exm": "會做菜。"},
+  {"g": "其他（不規則）", "k": "する", "h": "する", "masu": "します", "r": "suru", "m": "做", "te": "して", "ex": "勉強をします。", "exm": "做功課／學習。"},
+  {"g": "其他（不規則）", "k": "来る", "h": "くる", "masu": "きます", "r": "kuru", "m": "來", "te": "きて", "ex": "友達が来ます。", "exm": "朋友來。"},
+  {"g": "五段動詞", "k": "働く", "h": "はたらく", "masu": "働きます", "r": "hataraku", "m": "工作", "te": "働いて", "ex": "会社で働きます。", "exm": "在公司工作。"},
+  {"g": "五段動詞", "k": "休む", "h": "やすむ", "masu": "休みます", "r": "yasumu", "m": "休息／請假", "te": "休んで", "ex": "今日は休みます。", "exm": "今天休息。"},
+  {"g": "五段動詞", "k": "終わる", "h": "おわる", "masu": "終わります", "r": "owaru", "m": "結束", "te": "終わって", "ex": "九時に授業が終わります。", "exm": "九點下課。"},
+  {"g": "五段動詞", "k": "始まる", "h": "はじまる", "masu": "始まります", "r": "hajimaru", "m": "開始", "te": "始まって", "ex": "映画が始まります。", "exm": "電影開始。"},
+  {"g": "五段動詞", "k": "開く", "h": "あく", "masu": "開きます", "r": "aku", "m": "開（自動詞）", "te": "開いて", "ex": "ドアが開きます。", "exm": "門開了。"},
+{"g": "五段動詞", "k": "閉まる", "h": "しまる", "masu": "閉まります", "r": "shimaru", "m": "關（自動詞）", "te": "閉まって", "ex": "店が閉まります。", "exm": "店關門了。"},
+  {"g": "五段動詞", "k": "乗る", "h": "のる", "masu": "乗ります", "r": "noru", "m": "搭乘", "te": "乗って", "ex": "電車に乗ります。", "exm": "搭電車。"},
+  {"g": "五段動詞", "k": "吸う", "h": "すう", "masu": "吸います", "r": "suu", "m": "吸／抽菸", "te": "吸って", "ex": "ここで吸わないでください。", "exm": "請不要在這裡抽菸。"},
+  {"g": "五段動詞", "k": "描く", "h": "かく", "masu": "描きます", "r": "kaku", "m": "畫", "te": "描いて", "ex": "絵を描きます。", "exm": "畫畫。"},
+  {"g": "五段動詞", "k": "座る", "h": "すわる", "masu": "座ります", "r": "suwaru", "m": "坐", "te": "座って", "ex": "椅子に座ります。", "exm": "坐在椅子上。"},
+  {"g": "五段動詞", "k": "咲く", "h": "さく", "masu": "咲きます", "r": "saku", "m": "開花", "te": "咲いて", "ex": "花が咲きます。", "exm": "花開了。"},
+  {"g": "五段動詞", "k": "降る", "h": "ふる", "masu": "降ります", "r": "furu", "m": "下（雨／雪）", "te": "降って", "ex": "雨が降ります。", "exm": "下雨了。"},
+  {"g": "五段動詞", "k": "登る", "h": "のぼる", "masu": "登ります", "r": "noboru", "m": "攀登", "te": "登って", "ex": "山に登ります。", "exm": "爬山。"},
+{"g": "五段動詞", "k": "磨く", "h": "みがく", "masu": "磨きます", "r": "migaku", "m": "刷／擦", "te": "磨いて", "ex": "歯を磨きます。", "exm": "刷牙。"},
+  {"g": "五段動詞", "k": "送る", "h": "おくる", "masu": "送ります", "r": "okuru", "m": "寄／送", "te": "送って", "ex": "手紙を送ります。", "exm": "寄信。"},
+  {"g": "五段動詞", "k": "止まる", "h": "とまる", "masu": "止まります", "r": "tomaru", "m": "停下", "te": "止まって", "ex": "バスが止まります。", "exm": "巴士停下來。"},
+  {"g": "五段動詞", "k": "鳴く", "h": "なく", "masu": "鳴きます", "r": "naku", "m": "叫（動物）", "te": "鳴いて", "ex": "猫が鳴きます。", "exm": "貓叫。"},
+  {"g": "五段動詞", "k": "運ぶ", "h": "はこぶ", "masu": "運びます", "r": "hakobu", "m": "搬運", "te": "運んで", "ex": "荷物を運びます。", "exm": "搬行李。"},
+  {"g": "五段動詞", "k": "塗る", "h": "ぬる", "masu": "塗ります", "r": "nuru", "m": "塗", "te": "塗って", "ex": "パンにバターを塗ります。", "exm": "在麵包上塗奶油。"},
+  {"g": "五段動詞", "k": "切る", "h": "きる", "masu": "切ります", "r": "kiru", "m": "切", "te": "切って", "ex": "野菜を切ります。", "exm": "切菜。"},
+  {"g": "五段動詞", "k": "拭く", "h": "ふく", "masu": "拭きます", "r": "fuku", "m": "擦拭", "te": "拭いて", "ex": "机を拭きます。", "exm": "擦桌子。"},
+{"g": "五段動詞", "k": "知る", "h": "しる", "masu": "知ります", "r": "shiru", "m": "知道", "te": "知って", "ex": "彼の名前を知っています。", "exm": "知道他的名字。"},
+  {"g": "五段動詞", "k": "住む", "h": "すむ", "masu": "住みます", "r": "sumu", "m": "居住", "te": "住んで", "ex": "東京に住んでいます。", "exm": "住在東京。"},
+  {"g": "五段動詞", "k": "思う", "h": "おもう", "masu": "思います", "r": "omou", "m": "想／覺得", "te": "思って", "ex": "そう思います。", "exm": "我這麼想。"},
+  {"g": "五段動詞", "k": "分かる", "h": "わかる", "masu": "分かります", "r": "wakaru", "m": "明白", "te": "分かって", "ex": "日本語が分かります。", "exm": "聽得懂日文。"},
+  {"g": "五段動詞", "k": "合う", "h": "あう", "masu": "合います", "r": "au", "m": "合適／符合", "te": "合って", "ex": "この靴は合います。", "exm": "這雙鞋合腳。"},
+  {"g": "五段動詞", "k": "会う", "h": "あう", "masu": "会います", "r": "au", "m": "見面", "te": "会って", "ex": "友達に会います。", "exm": "見朋友。"},
+  {"g": "五段動詞", "k": "勝つ", "h": "かつ", "masu": "勝ちます", "r": "katsu", "m": "贏", "te": "勝って", "ex": "試合に勝ちます。", "exm": "贏得比賽。"},
+  {"g": "五段動詞", "k": "負ける", "h": "まける", "masu": "負けます", "r": "makeru", "m": "輸", "te": "負けて", "ex": "今日は負けました。", "exm": "今天輸了。"},
+{"g": "一段動詞", "k": "入れる", "h": "いれる", "masu": "入れます", "r": "ireru", "m": "放入", "te": "入れて", "ex": "かばんに入れます。", "exm": "放進包包。"},
+  {"g": "一段動詞", "k": "出す", "h": "だす", "masu": "出します", "r": "dasu", "m": "拿出／寄出", "te": "出して", "ex": "手紙を出します。", "exm": "寄信。"},
+  {"g": "一段動詞", "k": "置く", "h": "おく", "masu": "置きます", "r": "oku", "m": "放置", "te": "置いて", "ex": "机の上に置きます。", "exm": "放在桌上。"},
+  {"g": "一段動詞", "k": "習う", "h": "ならう", "masu": "習います", "r": "narau", "m": "學習（向人）", "te": "習って", "ex": "ピアノを習います。", "exm": "學鋼琴。"},
+  {"g": "一段動詞", "k": "覚える", "h": "おぼえる", "masu": "覚えます", "r": "oboeru", "m": "記住", "te": "覚えて", "ex": "漢字を覚えます。", "exm": "記住漢字。"},
+  {"g": "一段動詞", "k": "疲れる", "h": "つかれる", "masu": "疲れます", "r": "tsukareru", "m": "累", "te": "疲れて", "ex": "今日は疲れました。", "exm": "今天累了。"},
+  {"g": "一段動詞", "k": "出かける", "h": "でかける", "masu": "出かけます", "r": "dekakeru", "m": "出門", "te": "出かけて", "ex": "朝出かけます。", "exm": "早出門。"},
+  {"g": "一段動詞", "k": "遅れる", "h": "おくれる", "masu": "遅れます", "r": "okureru", "m": "遲到", "te": "遅れて", "ex": "授業に遅れます。", "exm": "上課遲到。"},
+{"g": "一段動詞", "k": "集める", "h": "あつめる", "masu": "集めます", "r": "atsumeru", "m": "收集", "te": "集めて", "ex": "切手を集めます。", "exm": "收集郵票。"},
+  {"g": "一段動詞", "k": "変える", "h": "かえる", "masu": "変えます", "r": "kaeru", "m": "改變", "te": "変えて", "ex": "予定を変えます。", "exm": "更改行程。"},
+  {"g": "一段動詞", "k": "始める", "h": "はじめる", "masu": "始めます", "r": "hajimeru", "m": "開始（他動詞）", "te": "始めて", "ex": "九時に始めます。", "exm": "九點開始。"},
+  {"g": "一段動詞", "k": "終える", "h": "おえる", "masu": "終えます", "r": "oeru", "m": "完成", "te": "終えて", "ex": "仕事を終えます。", "exm": "完成工作。"},
+  {"g": "一段動詞", "k": "浴びる", "h": "あびる", "masu": "浴びます", "r": "abiru", "m": "淋浴", "te": "浴びて", "ex": "シャワーを浴びます。", "exm": "淋浴。"},
+  {"g": "一段動詞", "k": "勤める", "h": "つとめる", "masu": "勤めます", "r": "tsutomeru", "m": "任職", "te": "勤めて", "ex": "銀行に勤めています。", "exm": "在銀行任職。"},
+  {"g": "一段動詞", "k": "足りる", "h": "たりる", "masu": "足ります", "r": "tariru", "m": "足夠", "te": "足りて", "ex": "お金が足ります。", "exm": "錢夠了。"},
+  {"g": "一段動詞", "k": "生まれる", "h": "うまれる", "masu": "生まれます", "r": "umareru", "m": "出生", "te": "生まれて", "ex": "東京で生まれました。", "exm": "出生於東京。"},
+{"g": "一段動詞", "k": "変わる", "h": "かわる", "masu": "変わります", "r": "kawaru", "m": "變化", "te": "変わって", "ex": "天気が変わります。", "exm": "天氣會變。"},
+  {"g": "一段動詞", "k": "決める", "h": "きめる", "masu": "決めます", "r": "kimeru", "m": "決定", "te": "決めて", "ex": "日程を決めます。", "exm": "決定日程。"},
+  {"g": "一段動詞", "k": "調べる", "h": "しらべる", "masu": "調べます", "r": "shiraberu", "m": "調查／查", "te": "調べて", "ex": "辞書で調べます。", "exm": "用字典查。"},
+  {"g": "一段動詞", "k": "直す", "h": "なおす", "masu": "直します", "r": "naosu", "m": "修理／改正", "te": "直して", "ex": "間違いを直します。", "exm": "改正錯誤。"},
+  {"g": "一段動詞", "k": "伝える", "h": "つたえる", "masu": "伝えます", "r": "tsutaeru", "m": "傳達", "te": "伝えて", "ex": "メッセージを伝えます。", "exm": "轉達訊息。"},
+  {"g": "一段動詞", "k": "付ける", "h": "つける", "masu": "付けます", "r": "tsukeru", "m": "打開（電器）", "te": "付けて", "ex": "電気を付けます。", "exm": "開燈。"},
+  {"g": "一段動詞", "k": "消す", "h": "けす", "masu": "消します", "r": "kesu", "m": "關掉／擦除", "te": "消して", "ex": "テレビを消します。", "exm": "關電視。"},
+  {"g": "其他（不規則）", "k": "結婚する", "h": "けっこんする", "masu": "結婚します", "r": "kekkon suru", "m": "結婚", "te": "結婚して", "ex": "来年結婚します。", "exm": "明年結婚。"},
+{"g": "其他（不規則）", "k": "散歩する", "h": "さんぽする", "masu": "散歩します", "r": "sanpo suru", "m": "散步", "te": "散歩して", "ex": "公園を散歩します。", "exm": "在公園散步。"},
+  {"g": "其他（不規則）", "k": "買い物する", "h": "かいものする", "masu": "買い物します", "r": "kaimono suru", "m": "購物", "te": "買い物して", "ex": "デパートで買い物します。", "exm": "在百貨公司購物。"},
+  {"g": "其他（不規則）", "k": "旅行する", "h": "りょこうする", "masu": "旅行します", "r": "ryokō suru", "m": "旅行", "te": "旅行して", "ex": "京都へ旅行します。", "exm": "去京都旅行。"},
+  {"g": "其他（不規則）", "k": "運転する", "h": "うんてんする", "masu": "運転します", "r": "unten suru", "m": "開車", "te": "運転して", "ex": "車を運転します。", "exm": "開車。"},
+  {"g": "其他（不規則）", "k": "電話する", "h": "でんわする", "masu": "電話します", "r": "denwa suru", "m": "打電話", "te": "電話して", "ex": "母に電話します。", "exm": "打電話給媽媽。"},
+  {"g": "其他（不規則）", "k": "コピーする", "h": "コピーする", "masu": "コピーします", "r": "kopī suru", "m": "影印", "te": "コピーして", "ex": "資料をコピーします。", "exm": "影印資料。"},
+  {"g": "其他（不規則）", "k": "洗濯する", "h": "せんたくする", "masu": "洗濯します", "r": "sentaku suru", "m": "洗衣服", "te": "洗濯して", "ex": "服を洗濯します。", "exm": "洗衣服。"},
+{"g": "其他（不規則）", "k": "掃除する", "h": "そうじする", "masu": "掃除します", "r": "sōji suru", "m": "打掃", "te": "掃除して", "ex": "部屋を掃除します。", "exm": "打掃房間。"},
+  {"g": "其他（不規則）", "k": "料理する", "h": "りょうりする", "masu": "料理します", "r": "ryōri suru", "m": "做菜", "te": "料理して", "ex": "晩ご飯を料理します。", "exm": "做晚飯。"},
+  {"g": "其他（不規則）", "k": "勉強する", "h": "べんきょうする", "masu": "勉強します", "r": "benkyō suru", "m": "學習", "te": "勉強して", "ex": "日本語を勉強します。", "exm": "學日文。"},
+  {"g": "其他（不規則）", "k": "練習する", "h": "れんしゅうする", "masu": "練習します", "r": "renshū suru", "m": "練習", "te": "練習して", "ex": "歌を練習します。", "exm": "練歌。"}
+];
+const ADJS = [
+  {"g": "い形容詞", "adjType": "i", "k": "大きい", "h": "おおきい", "s": "大き", "hs": "おおき", "r": "ōkii", "m": "大", "ex": "この部屋は大きいです。", "exm": "這個房間很大。"},
+  {"g": "い形容詞", "adjType": "i", "k": "小さい", "h": "ちいさい", "s": "小さ", "hs": "ちいさ", "r": "chiisai", "m": "小", "ex": "小さいかばんを買いました。", "exm": "買了小袋子。"},
+  {"g": "い形容詞", "adjType": "i", "k": "新しい", "h": "あたらしい", "s": "新し", "hs": "あたらし", "r": "atarashii", "m": "新", "ex": "新しい靴を履きます。", "exm": "穿新鞋子。"},
+{"g": "い形容詞", "adjType": "i", "k": "古い", "h": "ふるい", "s": "古", "hs": "ふる", "r": "furui", "m": "舊／古老", "ex": "この町は古いです。", "exm": "這個城鎮很古老。"},
+  {"g": "い形容詞", "adjType": "i", "k": "高い", "h": "たかい", "s": "高", "hs": "たか", "r": "takai", "m": "高／貴", "ex": "この時計は高いです。", "exm": "這個手錶很貴。"},
+  {"g": "い形容詞", "adjType": "i", "k": "安い", "h": "やすい", "s": "安", "hs": "やす", "r": "yasui", "m": "便宜", "ex": "スーパーの野菜は安いです。", "exm": "超市的蔬菜很便宜。"},
+  {"g": "い形容詞", "adjType": "i", "k": "暑い", "h": "あつい", "s": "暑", "hs": "あつ", "r": "atsui", "m": "熱（天氣）", "ex": "今日はとても暑いです。", "exm": "今天非常熱。"},
+  {"g": "い形容詞", "adjType": "i", "k": "寒い", "h": "さむい", "s": "寒", "hs": "さむ", "r": "samui", "m": "冷（天氣）", "ex": "冬は寒いです。", "exm": "冬天很冷。"},
+  {"g": "い形容詞", "adjType": "i", "k": "冷たい", "h": "つめたい", "s": "冷た", "hs": "つめた", "r": "tsumetai", "m": "冰冷（觸感／飲品）", "ex": "冷たい水を飲みます。", "exm": "喝冰水。"},
+  {"g": "い形容詞", "adjType": "i", "k": "熱い", "h": "あつい", "s": "熱", "hs": "あつ", "r": "atsui", "m": "燙／熱（物體）", "ex": "このお茶は熱いです。", "exm": "這杯茶很燙。"},
+{"g": "い形容詞", "adjType": "i", "k": "暖かい", "h": "あたたかい", "s": "暖か", "hs": "あたたか", "r": "atatakai", "m": "溫暖", "ex": "春は暖かいです。", "exm": "春天很溫暖。"},
+  {"g": "い形容詞", "adjType": "i", "k": "涼しい", "h": "すずしい", "s": "涼し", "hs": "すずし", "r": "suzushii", "m": "涼爽", "ex": "秋は涼しいです。", "exm": "秋天很涼爽。"},
+  {"g": "い形容詞", "adjType": "i", "k": "忙しい", "h": "いそがしい", "s": "忙し", "hs": "いそがし", "r": "isogashii", "m": "忙碌", "ex": "今週は仕事が忙しいです。", "exm": "這週工作很忙。"},
+  {"g": "い形容詞", "adjType": "i", "k": "楽しい", "h": "たのしい", "s": "楽し", "hs": "たのし", "r": "tanoshii", "m": "快樂／愉快", "ex": "旅行はとても楽しかったです。", "exm": "旅行非常愉快。"},
+  {"g": "い形容詞", "adjType": "i", "k": "嬉しい", "h": "うれしい", "s": "嬉し", "hs": "うれし", "r": "ureshii", "m": "高興／開心", "ex": "友達に会えて嬉しいです。", "exm": "能見到朋友很開心。"},
+  {"g": "い形容詞", "adjType": "i", "k": "難しい", "h": "むずかしい", "s": "難し", "hs": "むずかし", "r": "muzukashii", "m": "困難", "ex": "漢字は難しいです。", "exm": "漢字很難。"},
+  {"g": "い形容詞", "adjType": "i", "k": "易しい", "h": "やさしい", "s": "易し", "hs": "やさし", "r": "yasashii", "m": "容易／簡單", "ex": "この問題は易しいです。", "exm": "這個問題很容易。"},
+{"g": "い形容詞", "adjType": "i", "k": "近い", "h": "ちかい", "s": "近", "hs": "ちか", "r": "chikai", "m": "近", "ex": "家から駅は近いです。", "exm": "從家到車站很近。"},
+  {"g": "い形容詞", "adjType": "i", "k": "遠い", "h": "とおい", "s": "遠", "hs": "とお", "r": "tooi", "m": "遠", "ex": "会社は家から遠いです。", "exm": "公司離家很遠。"},
+  {"g": "い形容詞", "adjType": "i", "k": "速い", "h": "はやい", "s": "速", "hs": "はや", "r": "hayai", "m": "快（速度）", "ex": "電車はバスより速いです。", "exm": "電車比巴士快。"},
+  {"g": "い形容詞", "adjType": "i", "k": "遅い", "h": "おそい", "s": "遅", "hs": "おそ", "r": "osoi", "m": "慢／晚", "ex": "今日は帰りが遅いです。", "exm": "今天回家很晚。"},
+  {"g": "い形容詞", "adjType": "i", "k": "多い", "h": "おおい", "s": "多", "hs": "おお", "r": "ooi", "m": "多", "ex": "東京は人が多いです。", "exm": "東京人很多。"},
+  {"g": "い形容詞", "adjType": "i", "k": "少ない", "h": "すくない", "s": "少な", "hs": "すくな", "r": "sukunai", "m": "少", "ex": "今日は時間が少ないです。", "exm": "今天時間很少。"},
+  {"g": "い形容詞", "adjType": "i", "k": "強い", "h": "つよい", "s": "強", "hs": "つよ", "r": "tsuyoi", "m": "強壯／強", "ex": "彼は体が強いです。", "exm": "他身體很強壯。"},
+  {"g": "い形容詞", "adjType": "i", "k": "いい", "h": "いい", "s": "よ", "hs": "よ", "r": "ii", "m": "好", "ex": "今日はいい天気です。", "exm": "今天是好天氣。"},
+{"g": "な形容詞", "adjType": "na", "k": "静か", "h": "しずか", "s": "静か", "hs": "しずか", "r": "shizuka", "m": "安靜", "ex": "図書館は静かです。", "exm": "圖書館很安靜。"},
+  {"g": "な形容詞", "adjType": "na", "k": "便利", "h": "べんり", "s": "便利", "hs": "べんり", "r": "benri", "m": "方便", "ex": "駅の近くは便利です。", "exm": "車站附近很方便。"},
+  {"g": "な形容詞", "adjType": "na", "k": "有名", "h": "ゆうめい", "s": "有名", "hs": "ゆうめい", "r": "yūmei", "m": "有名", "ex": "ここは有名な公園です。", "exm": "這裡是有名的公園。"},
+  {"g": "な形容詞", "adjType": "na", "k": "元気", "h": "げんき", "s": "元気", "hs": "げんき", "r": "genki", "m": "健康／有精神", "ex": "祖父は毎日元気です。", "exm": "爺爺每天都很有精神。"},
+  {"g": "な形容詞", "adjType": "na", "k": "親切", "h": "しんせつ", "s": "親切", "hs": "しんせつ", "r": "shinsetsu", "m": "親切／熱心", "ex": "先生はとても親切です。", "exm": "老師非常親切。"},
+  {"g": "な形容詞", "adjType": "na", "k": "大切", "h": "たいせつ", "s": "大切", "hs": "たいせつ", "r": "taisetsu", "m": "重要／珍貴", "ex": "家族は大切です。", "exm": "家人很重要。"},
+  {"g": "な形容詞", "adjType": "na", "k": "大丈夫", "h": "だいじょうぶ", "s": "大丈夫", "hs": "だいじょうぶ", "r": "daijōbu", "m": "沒關係／不要緊", "ex": "明日の試験は大丈夫です。", "exm": "明天的考試沒問題。"},
+{"g": "な形容詞", "adjType": "na", "k": "簡単", "h": "かんたん", "s": "簡単", "hs": "かんたん", "r": "kantan", "m": "簡單", "ex": "この料理は簡単です。", "exm": "這道菜很簡單。"},
+  {"g": "な形容詞", "adjType": "na", "k": "暇", "h": "ひま", "s": "暇", "hs": "ひま", "r": "hima", "m": "有空／空閒", "ex": "日曜日は暇です。", "exm": "星期日有空。"},
+  {"g": "な形容詞", "adjType": "na", "k": "きれい", "h": "きれい", "s": "きれい", "hs": "きれい", "r": "kirei", "m": "漂亮／乾淨", "ex": "この部屋はきれいです。", "exm": "這個房間很乾淨。"},
+  {"g": "な形容詞", "adjType": "na", "k": "好き", "h": "すき", "s": "好き", "hs": "すき", "r": "suki", "m": "喜歡", "ex": "私は日本料理が好きです。", "exm": "我喜歡日本料理。"},
+  {"g": "な形容詞", "adjType": "na", "k": "嫌い", "h": "きらい", "s": "嫌い", "hs": "きらい", "r": "kirai", "m": "討厭", "ex": "弟は野菜が嫌いです。", "exm": "弟弟討厭蔬菜。"},
+  {"g": "な形容詞", "adjType": "na", "k": "上手", "h": "じょうず", "s": "上手", "hs": "じょうず", "r": "jōzu", "m": "擅長／拿手", "ex": "母は料理が上手です。", "exm": "媽媽很擅長做菜。"},
+  {"g": "な形容詞", "adjType": "na", "k": "下手", "h": "へた", "s": "下手", "hs": "へた", "r": "heta", "m": "不擅長", "ex": "私は歌が下手です。", "exm": "我不擅長唱歌。"},
+{"g": "な形容詞", "adjType": "na", "k": "安全", "h": "あんぜん", "s": "安全", "hs": "あんぜん", "r": "anzen", "m": "安全", "ex": "この道は安全です。", "exm": "這條路很安全。"},
+  {"g": "い形容詞", "adjType": "i", "k": "重い", "h": "おもい", "s": "重", "hs": "おも", "r": "omoi", "m": "重", "ex": "この荷物は重いです。", "exm": "這個行李很重。"},
+  {"g": "い形容詞", "adjType": "i", "k": "軽い", "h": "かるい", "s": "軽", "hs": "かる", "r": "karui", "m": "輕", "ex": "このかばんは軽いです。", "exm": "這個包包很輕。"},
+  {"g": "い形容詞", "adjType": "i", "k": "太い", "h": "ふとい", "s": "太", "hs": "ふと", "r": "futoi", "m": "粗／胖", "ex": "太い木です。", "exm": "是粗樹。"},
+  {"g": "い形容詞", "adjType": "i", "k": "細い", "h": "ほそい", "s": "細", "hs": "ほそ", "r": "hosoi", "m": "細／瘦", "ex": "細い道です。", "exm": "是窄路。"},
+  {"g": "い形容詞", "adjType": "i", "k": "丸い", "h": "まるい", "s": "丸", "hs": "まる", "r": "marui", "m": "圓", "ex": "丸いテーブルです。", "exm": "是圓桌。"},
+  {"g": "い形容詞", "adjType": "i", "k": "甘い", "h": "あまい", "s": "甘", "hs": "あま", "r": "amai", "m": "甜", "ex": "このケーキは甘いです。", "exm": "這個蛋糕很甜。"},
+  {"g": "い形容詞", "adjType": "i", "k": "辛い", "h": "からい", "s": "辛", "hs": "から", "r": "karai", "m": "辣", "ex": "このカレーは辛いです。", "exm": "這個咖喱很辣。"},
+{"g": "い形容詞", "adjType": "i", "k": "酸っぱい", "h": "すっぱい", "s": "酸っぱ", "hs": "すっぱ", "r": "suppai", "m": "酸", "ex": "このレモンは酸っぱいです。", "exm": "這個檸檬很酸。"},
+  {"g": "い形容詞", "adjType": "i", "k": "苦い", "h": "にがい", "s": "苦", "hs": "にが", "r": "nigai", "m": "苦", "ex": "この薬は苦いです。", "exm": "這個藥很苦。"},
+  {"g": "い形容詞", "adjType": "i", "k": "うるさい", "h": "うるさい", "s": "うるさ", "hs": "うるさ", "r": "urusai", "m": "吵鬧", "ex": "ここはうるさいです。", "exm": "這裡很吵。"},
+  {"g": "い形容詞", "adjType": "i", "k": "危ない", "h": "あぶない", "s": "危な", "hs": "あぶな", "r": "abunai", "m": "危險", "ex": "この道は危ないです。", "exm": "這條路很危險。"},
+  {"g": "な形容詞", "adjType": "na", "k": "立派", "h": "りっぱ", "s": "立派", "hs": "りっぱ", "r": "rippa", "m": "氣派／傑出", "ex": "立派な建物です。", "exm": "是氣派的建築。"},
+  {"g": "な形容詞", "adjType": "na", "k": "ハンサム", "h": "ハンサム", "s": "ハンサム", "hs": "ハンサム", "r": "hansamu", "m": "帥氣", "ex": "ハンサムな人です。", "exm": "是帥氣的人。"},
+  {"g": "な形容詞", "adjType": "na", "k": "にぎやか", "h": "にぎやか", "s": "にぎやか", "hs": "にぎやか", "r": "nigiyaka", "m": "熱鬧", "ex": "この町はにぎやかです。", "exm": "這個城鎮很熱鬧。"},
+{"g": "な形容詞", "adjType": "na", "k": "不便", "h": "ふべん", "s": "不便", "hs": "ふべん", "r": "fuben", "m": "不方便", "ex": "ここは少し不便です。", "exm": "這裡有點不方便。"},
+  {"g": "い形容詞", "adjType": "i", "k": "長い", "h": "ながい", "s": "長", "hs": "なが", "r": "nagai", "m": "長", "ex": "長い髪です。", "exm": "是長髮。"},
+  {"g": "い形容詞", "adjType": "i", "k": "短い", "h": "みじかい", "s": "短", "hs": "みじか", "r": "mijikai", "m": "短", "ex": "短い休みです。", "exm": "是短假。"},
+  {"g": "い形容詞", "adjType": "i", "k": "赤い", "h": "あかい", "s": "赤", "hs": "あか", "r": "akai", "m": "紅", "ex": "赤い花です。", "exm": "是紅花。"},
+  {"g": "い形容詞", "adjType": "i", "k": "白い", "h": "しろい", "s": "白", "hs": "しろ", "r": "shiroi", "m": "白", "ex": "白いシャツです。", "exm": "是白襯衫。"},
+  {"g": "い形容詞", "adjType": "i", "k": "黒い", "h": "くろい", "s": "黒", "hs": "くろ", "r": "kuroi", "m": "黑", "ex": "黒い靴です。", "exm": "是黑鞋。"},
+  {"g": "い形容詞", "adjType": "i", "k": "青い", "h": "あおい", "s": "青", "hs": "あお", "r": "aoi", "m": "藍／綠", "ex": "青い空です。", "exm": "是藍天。"},
+  {"g": "な形容詞", "adjType": "na", "k": "大変", "h": "たいへん", "s": "大変", "hs": "たいへん", "r": "taihen", "m": "辛苦／嚴重", "ex": "今日は大変でした。", "exm": "今天很辛苦。"}
+];
+const GRAMMAR = [
+  {"t": "名詞＋です／ではありません", "cat": "句型", "kw": "是 不是 肯定 否定", "rule": "肯定：名詞 は 名詞 です（是…）。否定：名詞 は 名詞 ではありません（不是…）。過去：でした／ではありませんでした。", "ex": "これは本です。", "exm": "這是書。", "ex2": "私は医者ではありません。", "exm2": "我不是醫生。"},
+  {"t": "名詞＋じゃないです（口語否定）", "cat": "句型", "kw": "不是 口語 否定", "rule": "ではありません的口語說法，同義；書面或禮貌場合仍用 ではありません。", "ex": "私は学生じゃないです。", "exm": "我不是學生。", "ex2": "明日は休みじゃないです。", "exm2": "明天不是休息日。"},
+  {"t": "助詞 は（主題）", "cat": "助詞", "kw": "主題 至於", "rule": "は 用來提示句子主題「至於…／就…來說」，不是動詞「是」。", "ex": "私は学生です。", "exm": "我是學生。", "ex2": "今日は日曜日です。", "exm2": "今天是星期日。"},
+  {"t": "助詞 が（主語）", "cat": "助詞", "kw": "主語 喜歡 存在", "rule": "が 標明句子真正主語；亦常用於好き／嫌い／欲しい等喜好願望，以及存在句。", "ex": "私は猫が好きです。", "exm": "我喜歡貓。", "ex2": "兄は音楽が好きです。", "exm2": "哥哥喜歡音樂。"},
+  {"t": "助詞 を（賓語）", "cat": "助詞", "kw": "賓語 受詞 對象", "rule": "を 前面是動作對象（賓語），後接他動詞。", "ex": "パンを食べます。", "exm": "吃麵包。", "ex2": "毎日水を飲みます。", "exm2": "每天喝水。"},
+  {"t": "助詞 に（時間・場所・對象）", "cat": "助詞", "kw": "時間 地點 對象", "rule": "に 用於明確時間點、存在場所、動作對象、變化結果。", "ex": "七時に起きます。", "exm": "七點起床。", "ex2": "部屋に机があります。", "exm2": "房間裡有書桌。"},
+{"t": "助詞 で（場所・手段）", "cat": "助詞", "kw": "地方 工具 方法 交通", "rule": "で 表示動作發生的場所，或使用的工具、交通方式、材料。", "ex": "図書館で勉強します。", "exm": "在圖書館讀書。", "ex2": "電車で会社へ行きます。", "exm2": "坐電車去公司。"},
+  {"t": "助詞 へ（方向）", "cat": "助詞", "kw": "方向 往 去", "rule": "へ 表示移動方向，讀 e，與 に 在方向用法上接近。", "ex": "家へ帰ります。", "exm": "回家。", "ex2": "明日東京へ行きます。", "exm2": "明天去東京。"},
+  {"t": "助詞 も（也）", "cat": "助詞", "kw": "也 同樣", "rule": "も 代替 は／が／を，表「也、同樣」。", "ex": "私も学生です。", "exm": "我也是學生。", "ex2": "兄も会社員です。", "exm2": "哥哥也是公司職員。"},
+  {"t": "助詞 と（和／一起）", "cat": "助詞", "kw": "和 跟 一起", "rule": "と 連接並列名詞「和」；或表示共同動作對象「跟…一起」。", "ex": "友達と映画を見ます。", "exm": "跟朋友看電影。", "ex2": "朝パンと卵を食べます。", "exm2": "早上吃麵包和蛋。"},
+  {"t": "助詞 や", "cat": "助詞", "kw": "等等 之類", "rule": "列舉幾個例子，暗示仲有其他：AやBなど。", "ex": "机の上に本やペンがあります。", "exm": "桌上有書、筆等等。", "ex2": "店でりんごやみかんを買います。", "exm2": "在店裡買蘋果、橘子等。"},
+  {"t": "助詞 から（起點／原因）", "cat": "助詞", "kw": "從 因為 原因 起點", "rule": "から 表示時間／地點起點「從…」，亦可表示原因「因為…」。", "ex": "朝九時から授業が始まります。", "exm": "早上九點開始上課。", "ex2": "ここから駅まで遠いです。", "exm2": "從這裡到車站很遠。"},
+{"t": "助詞 まで（到…為止）", "cat": "助詞", "kw": "到 終點 為止", "rule": "まで 表示時間／地點終點「到…為止」，常與 から 搭配使用。", "ex": "五時まで働きます。", "exm": "工作到五點。", "ex2": "九時まで勉強します。", "exm2": "讀書到九點。"},
+  {"t": "助詞 の（所有・修飾）", "cat": "助詞", "kw": "的 所有 屬性", "rule": "の 連接兩個名詞，表示「…的…」，用於所有、屬性、內容。", "ex": "私の本", "exm": "我的書。", "ex2": "先生の時計", "exm2": "老師的手錶。"},
+  {"t": "助詞 か（疑問／選擇）", "cat": "助詞", "kw": "嗎 還是 疑問 選擇", "rule": "か 置句尾構成疑問；置並列詞之間表「…還是…」。", "ex": "コーヒーか紅茶を飲みますか。", "exm": "喝咖啡還是紅茶？", "ex2": "これは誰のかばんですか。", "exm2": "這是誰的袋子？"},
+  {"t": "助詞 よ（告知・強調）", "cat": "助詞", "kw": "告訴 強調 語氣", "rule": "置句尾，向對方告知對方不知道的事或強調語氣。", "ex": "これは美味しいですよ。", "exm": "這個很好吃喔。", "ex2": "明日は試験ですよ。", "exm2": "明天有考試喔。"},
+  {"t": "助詞 ね（確認・共鳴）", "cat": "助詞", "kw": "對吧 確認 語氣", "rule": "置句尾，尋求對方同意或確認。", "ex": "今日はいい天気ですね。", "exm": "今天天氣真好呢。", "ex2": "この部屋は静かですね。", "exm2": "這個房間真安靜呢。"},
+  {"t": "い形容詞（活用）", "cat": "形容詞", "kw": "否定 過去 變化", "rule": "い形容詞直接修飾名詞；現在否定 〜くない、過去 〜かった、過去否定 〜くなかった。", "ex": "この部屋は明るいです。", "exm": "這個房間很明亮。", "ex2": "この時計は高くなかったです。", "exm2": "這個手錶不貴。"},
+{"t": "な形容詞（活用）", "cat": "形容詞", "kw": "否定 過去 變化", "rule": "な形容詞接名詞要加 な；現在否定 〜じゃないです、過去 〜でした、過去否定 〜じゃなかったです。", "ex": "この店は便利です。", "exm": "這家店很方便。", "ex2": "昨日は暇じゃなかったです。", "exm2": "昨天沒空。"},
+  {"t": "形容詞修飾名詞", "cat": "形容詞", "kw": "修飾 名詞", "rule": "い形容詞直接加名詞；な形容詞加 な 後再加名詞。", "ex": "楽しい旅行／元気な子供", "exm": "愉快的旅行／健康的小孩。", "ex2": "静かな公園／新しい服", "exm2": "安靜的公園／新衣服。"},
+  {"t": "動詞 ます形（丁寧體）", "cat": "動詞", "kw": "禮貌 現在", "rule": "ます形是禮貌說法：五段變 い段＋ます、一段去 る＋ます、する→します、来る→きます。", "ex": "本を読みます。", "exm": "讀書。", "ex2": "朝ご飯を食べます。", "exm2": "吃早餐。"},
+  {"t": "動詞 て形（接續・先後）", "cat": "動詞", "kw": "接續 然後 先後", "rule": "て形用於句子接續、先後順序、請求、進行形等連用；規則按五段尾音分類。", "ex": "朝起きて、顔を洗います。", "exm": "早上起床，然後洗臉。", "ex2": "本を読んで、寝ます。", "exm2": "讀書，然後睡覺。"},
+  {"t": "動詞 た形（過去）", "cat": "動詞", "kw": "過去 了 過", "rule": "た形表示過去完成，相當於「…了／…過」，變化規則同 て形對應。", "ex": "昨日映画を見ました。", "exm": "昨天看了電影。", "ex2": "今朝コーヒーを飲みました。", "exm2": "今早喝了咖啡。"},
+  {"t": "動詞 ない形（否定）", "cat": "動詞", "kw": "否定 不", "rule": "ない形表示否定；丁寧體是 ません。例：行く → 行かない → 行きません。", "ex": "明日来ません。", "exm": "明天不來。", "ex2": "今日は学校へ行きません。", "exm2": "今天不去學校。"},
+{"t": "存在句 ある／いる", "cat": "句型", "kw": "有 在 存在 物品 人", "rule": "ある 用於物品；いる 用於人或動物。句形：場所 に 物／人 が ある／いる。", "ex": "部屋に机があります。", "exm": "房間裡有書桌。", "ex2": "公園に子供がいます。", "exm2": "公園裡有小孩。"},
+  {"t": "〜てください", "cat": "請求", "kw": "請 請求 拜託", "rule": "動詞て形＋ください，請求對方做某事「請…」。", "ex": "名前を書いてください。", "exm": "請寫名字。", "ex2": "少し待ってください。", "exm2": "請等一下。"},
+  {"t": "〜ている", "cat": "狀態", "kw": "正在 持續 進行", "rule": "動詞て形＋いる，表示正在進行「正在…」，或狀態持續。", "ex": "今本を読んでいます。", "exm": "我正在讀書。", "ex2": "兄は今テレビを見ています。", "exm2": "哥哥現在正在看電視。"},
+  {"t": "〜てもいいです", "cat": "許可", "kw": "可以 允許 容許", "rule": "動詞て形＋もいいです，表示容許「可以做…」。", "ex": "ここで写真を撮ってもいいです。", "exm": "可以在這裡拍照。", "ex2": "ここに入ってもいいですか。", "exm2": "可以進來這裡嗎？"},
+  {"t": "〜てはいけない", "cat": "禁止", "kw": "不可以 禁止 不能", "rule": "動詞て形＋はいけない，表示禁止「不可以做…」，丁寧體 てはいけません。", "ex": "ここでタバコを吸ってはいけません。", "exm": "不可以在這裡吸煙。", "ex2": "教室で食べてはいけません。", "exm2": "不可以在課室吃東西。"},
+  {"t": "〜てから", "cat": "順序", "kw": "之後 然後 先後", "rule": "動詞て形＋から，表示做完前一個動作之後，再做後一個動作。", "ex": "手を洗ってから、ご飯を食べます。", "exm": "洗手之後再吃飯。", "ex2": "勉強してから、遊びます。", "exm2": "讀完書之後再玩。"},
+{"t": "〜ないで", "cat": "否定", "kw": "不要 沒有 不做", "rule": "動詞ない形＋で，表「不做…而做…」；加 ください 表「請不要…」。", "ex": "傘を持たないで出かけました。", "exm": "沒帶傘就出門了。", "ex2": "砂糖を入れないでください。", "exm2": "請不要加糖。"},
+  {"t": "〜ましょう", "cat": "勸誘", "kw": "吧 一起 提議", "rule": "ます形去 ます＋ましょう，提議一起做「…吧」。", "ex": "一緒に行きましょう。", "exm": "一起去吧。", "ex2": "少し休みましょう。", "exm2": "稍微休息一下吧。"},
+  {"t": "〜ませんか", "cat": "勸誘", "kw": "要不要 嗎 邀請 勸誘", "rule": "動詞ます形否定疑問，禮貌邀請對方「要不要一起…？」。", "ex": "一緒に映画を見ませんか。", "exm": "要不要一起看電影？", "ex2": "明日買い物に行きませんか。", "exm2": "明天要不要一起去購物？"},
+  {"t": "〜ましょうか", "cat": "提議", "kw": "我來 幫你 吧", "rule": "動詞ます形去 ます＋ましょうか，主動提議幫忙「我來…吧？」。", "ex": "荷物を持ちましょうか。", "exm": "我幫你拿行李吧？", "ex2": "窓を開けましょうか。", "exm2": "我來打開窗吧？"},
+  {"t": "〜たい", "cat": "願望", "kw": "想 想要 希望", "rule": "動詞ます形去 ます＋たい，說話者願望「想做…」，對象可用 が 或 を。", "ex": "日本へ行きたいです。", "exm": "我想去日本。", "ex2": "冷たい水を飲みたいです。", "exm2": "我想喝冰水。"},
+  {"t": "〜が欲しい", "cat": "願望", "kw": "想要 希望 物品", "rule": "名詞＋が欲しい，表示想要某件物品（用於第一人稱）。", "ex": "新しい時計が欲しいです。", "exm": "我想要新手錶。", "ex2": "私は新しいカメラが欲しいです。", "exm2": "我想要新相機。"},
+{"t": "〜ことができます", "cat": "能力", "kw": "可以 能夠 會", "rule": "動詞辭書形＋ことができます，表示有能力或條件允許「會／能夠…」。", "ex": "日本語を話すことができます。", "exm": "會說日語。", "ex2": "私は泳ぐことができます。", "exm2": "我會游泳。"},
+  {"t": "できます（會／能…）", "cat": "能力", "kw": "會 能 可以", "rule": "名詞＋ができます，表擁有某能力「會、能做」；亦可指做完、建成。", "ex": "私は料理ができます。", "exm": "我會煮飯。", "ex2": "妹は英語ができます。", "exm2": "妹妹會英語。"},
+  {"t": "比較 Aは Bより〜", "cat": "比較", "kw": "比 比較", "rule": "Aは Bより 形容詞，表示「A 比 B 更…」。", "ex": "猫は犬より小さいです。", "exm": "貓比狗小。", "ex2": "東京は大阪より大きいです。", "exm2": "東京比大阪大。"},
+  {"t": "〜ほど〜ない", "cat": "比較", "kw": "不如 沒有那麼", "rule": "Aは Bほど〜ない＝A 不如 B 那麼…", "ex": "今日は昨日ほど寒くないです。", "exm": "今天沒有昨天那麼冷。", "ex2": "この問題は思ったほど難しくないです。", "exm2": "這個問題沒有想像中那麼難。"},
+  {"t": "いちばん（最高級）", "cat": "比較", "kw": "最 第一", "rule": "範圍 の中で 名詞 が いちばん 形容詞，表示「在…之中最…」。", "ex": "果物の中でりんごがいちばん好きです。", "exm": "水果之中我最喜歡蘋果。", "ex2": "春の中で桜がいちばんきれいです。", "exm2": "春天之中櫻花最漂亮。"},
+  {"t": "常用副詞", "cat": "程度", "kw": "經常 有時 總是", "rule": "いつも／よく／ときどき／あまり〜ない／全然〜ない，頻率由高至低。", "ex": "ときどき映画を見ます。", "exm": "有時看電影。", "ex2": "私はいつも朝ご飯を食べます。", "exm2": "我總是吃早餐。"},
+{"t": "〜たら（條件・假設）", "cat": "條件", "kw": "如果 的話 當", "rule": "動詞／形容詞た形＋ら，表示「如果…的話」或某動作完成之後。", "ex": "雨が降ったら、行きません。", "exm": "如果下雨的話就不去。", "ex2": "時間があったら、映画を見ます。", "exm2": "如果有時間的話就看電影。"},
+  {"t": "〜から／〜ので（原因）", "cat": "原因", "kw": "因為 所以 理由", "rule": "接在普通形／丁寧形後表示原因；ので 語氣較客氣委婉。", "ex": "寒いので、コートを着ます。", "exm": "因為很冷，所以穿外套。", "ex2": "忙しいから、今日は行きません。", "exm2": "因為很忙，所以今天不去。"},
+  {"t": "〜つもり", "cat": "意志", "kw": "打算 計劃 想要", "rule": "動詞辭書形／ない形＋つもりです，表示說話者的打算或計劃。", "ex": "来年日本へ行くつもりです。", "exm": "明年打算去日本。", "ex2": "週末に旅行するつもりです。", "exm2": "週末打算去旅行。"},
+  {"t": "〜と思います", "cat": "引用", "kw": "覺得 認為 想 以為", "rule": "普通形＋と思います，表示個人的想法或推測「我覺得…」。", "ex": "明日は晴れると思います。", "exm": "我覺得明天會放晴。", "ex2": "この料理は美味しいと思います。", "exm2": "我覺得這道菜很好吃。"},
+  {"t": "〜と言います", "cat": "引用", "kw": "說 叫做", "rule": "「…」と言います，用於引用他人說話或表達名稱「叫做…」。", "ex": "父は「早く帰りなさい」と言いました。", "exm": "爸爸說：「快點回家」。", "ex2": "先生は「静かにしてください」と言いました。", "exm2": "老師說：「請安靜」。"},
+  {"t": "前に（在…之前）", "cat": "時間", "kw": "之前 先", "rule": "動詞辭書形／名詞の＋前に，表示在某時間或動作之前。", "ex": "寝る前に、本を読みます。", "exm": "睡覺前會看書。", "ex2": "食事の前に、手を洗います。", "exm2": "吃飯前洗手。"},
+{"t": "後で（在…之後）", "cat": "時間", "kw": "之後 後來", "rule": "動詞た形／名詞の＋後で，表示在某時間或動作之後。", "ex": "仕事の後で、映画を見ます。", "exm": "下班後去看電影。", "ex2": "授業の後で、図書館へ行きます。", "exm2": "下課後去圖書館。"},
+  {"t": "もう／まだ", "cat": "時間", "kw": "已經 還沒 仍然", "rule": "もう＋過去式「已經…」；まだ＋否定「還沒…」；まだ＋肯定「仍然…」。", "ex": "もうご飯を食べましたか。", "exm": "已經吃飯了嗎？", "ex2": "まだ宿題をしていません。", "exm2": "還沒做功課。"},
+  {"t": "〜ながら（一邊…一邊）", "cat": "接續", "kw": "同時 一邊", "rule": "動詞ます形去 ます＋ながら，表示同一主語同時做兩個動作。", "ex": "音楽を聞きながら、勉強します。", "exm": "一邊聽音樂一邊讀書。", "ex2": "テレビを見ながら、ご飯を食べます。", "exm2": "一邊看電視一邊吃飯。"},
+  {"t": "あげる（給）", "cat": "授受", "kw": "給 送給 別人", "rule": "給予者 は 接受者 に 物 を あげます（我給別人，或別人給別人）。", "ex": "友達に花をあげました。", "exm": "送了花給朋友。", "ex2": "母に靴をあげました。", "exm2": "送了鞋子給媽媽。"},
+  {"t": "もらう（得到）", "cat": "授受", "kw": "收到 得到 拿", "rule": "接受者 は 給予者 に／から 物 を もらいます（從別人那裡收到）。", "ex": "母から時計をもらいました。", "exm": "從媽媽那裡收到了手錶。", "ex2": "友達から手紙をもらいました。", "exm2": "從朋友那裡收到了信。"},
+  {"t": "くれる（給我）", "cat": "授受", "kw": "給我 給我們", "rule": "給予者 は 私に 物 を くれます（別人給我或我方的人）。", "ex": "兄は私に本をくれました。", "exm": "哥哥給了我一本書。", "ex2": "先生は私に辞書をくれました。", "exm2": "老師給了我一本字典。"},
+{"t": "〜たことがあります（經驗）", "cat": "經驗", "kw": "曾經 過", "rule": "動詞た形＋ことがあります，表示「曾經做過…」。", "ex": "日本へ行ったことがあります。", "exm": "曾經去過日本。", "ex2": "富士山に登ったことがあります。", "exm2": "曾經爬過富士山。"},
+  {"t": "〜すぎます（太過）", "cat": "程度", "kw": "太 過度", "rule": "ます形／形容詞語幹＋すぎます，表示程度過度。", "ex": "この服は大きすぎます。", "exm": "這件衣服太大了。", "ex2": "今日は暑すぎます。", "exm2": "今天太熱了。"},
+  {"t": "疑問詞＋か", "cat": "疑問", "kw": "某人 某地 某時 什麼", "rule": "疑問詞（誰／どこ／いつ）＋か，表不確定的「某人／某地／某時」。", "ex": "誰かが来ました。", "exm": "有人來了。", "ex2": "どこかへ行きたいです。", "exm2": "想去某個地方。"}
+];
+const ADVERBS = [
+  {"g": "副詞・疑問詞", "k": "とても", "h": "とても", "r": "totemo", "m": "非常", "ex": "今日はとても暑いです。", "exm": "今天非常熱。"},
+  {"g": "副詞・疑問詞", "k": "たくさん", "h": "たくさん", "r": "takusan", "m": "很多", "ex": "野菜をたくさん食べます。", "exm": "吃很多蔬菜。"},
+  {"g": "副詞・疑問詞", "k": "少し", "h": "すこし", "r": "sukoshi", "m": "一點", "ex": "少し休んでください。", "exm": "請休息一下。"},
+  {"g": "副詞・疑問詞", "k": "あまり", "h": "あまり", "r": "amari", "m": "不太（＋否定）", "ex": "あまり辛くないです。", "exm": "不太辣。"},
+  {"g": "副詞・疑問詞", "k": "ぜんぜん", "h": "ぜんぜん", "r": "zenzen", "m": "完全不（＋否定）", "ex": "ぜんぜん分かりません。", "exm": "完全不懂。"},
+{"g": "副詞・疑問詞", "k": "よく", "h": "よく", "r": "yoku", "m": "常常／很會", "ex": "よく映画を見ます。", "exm": "常看電影。"},
+  {"g": "副詞・疑問詞", "k": "だいたい", "h": "だいたい", "r": "daitai", "m": "大致／大概", "ex": "だいたい分かりました。", "exm": "大概懂了。"},
+  {"g": "副詞・疑問詞", "k": "いつも", "h": "いつも", "r": "itsumo", "m": "總是", "ex": "いつも七時に起きます。", "exm": "總是七點起床。"},
+  {"g": "副詞・疑問詞", "k": "ときどき", "h": "ときどき", "r": "tokidoki", "m": "有時", "ex": "ときどき散歩します。", "exm": "有時散步。"},
+  {"g": "副詞・疑問詞", "k": "たまに", "h": "たまに", "r": "tamani", "m": "偶爾", "ex": "たまに外食します。", "exm": "偶爾外食。"},
+  {"g": "副詞・疑問詞", "k": "もう", "h": "もう", "r": "mō", "m": "已經／再", "ex": "もう帰りましたか。", "exm": "已經回去了嗎？"},
+  {"g": "副詞・疑問詞", "k": "まだ", "h": "まだ", "r": "mada", "m": "還沒／還", "ex": "まだ終わっていません。", "exm": "還沒結束。"},
+  {"g": "副詞・疑問詞", "k": "すぐ", "h": "すぐ", "r": "sugu", "m": "馬上", "ex": "すぐ行きます。", "exm": "馬上去。"},
+  {"g": "副詞・疑問詞", "k": "ゆっくり", "h": "ゆっくり", "r": "yukkuri", "m": "慢慢地", "ex": "ゆっくり話してください。", "exm": "請慢慢說。"},
+  {"g": "副詞・疑問詞", "k": "はっきり", "h": "はっきり", "r": "hakkiri", "m": "清楚地", "ex": "はっきり聞こえます。", "exm": "聽得很清楚。"},
+{"g": "副詞・疑問詞", "k": "ぜひ", "h": "ぜひ", "r": "zehi", "m": "務必", "ex": "ぜひ遊びに来てください。", "exm": "務必來玩。"},
+  {"g": "副詞・疑問詞", "k": "一緒に", "h": "いっしょに", "r": "issho ni", "m": "一起", "ex": "一緒に行きましょう。", "exm": "一起去吧。"},
+  {"g": "副詞・疑問詞", "k": "全部", "h": "ぜんぶ", "r": "zenbu", "m": "全部", "ex": "全部食べました。", "exm": "全部吃完了。"},
+  {"g": "副詞・疑問詞", "k": "みんな", "h": "みんな", "r": "minna", "m": "大家", "ex": "みんな来ています。", "exm": "大家都來了。"},
+  {"g": "副詞・疑問詞", "k": "誰", "h": "だれ", "r": "dare", "m": "誰", "ex": "あの人は誰ですか。", "exm": "那個人是誰？"},
+  {"g": "副詞・疑問詞", "k": "誰か", "h": "だれか", "r": "dareka", "m": "某人", "ex": "誰かが来ました。", "exm": "有人來了。"},
+  {"g": "副詞・疑問詞", "k": "何", "h": "なに", "r": "nani", "m": "什麼", "ex": "何を食べますか。", "exm": "吃什麼？"},
+  {"g": "副詞・疑問詞", "k": "何か", "h": "なにか", "r": "nanika", "m": "某樣東西", "ex": "何か飲みたいです。", "exm": "想喝點什麼。"},
+  {"g": "副詞・疑問詞", "k": "どこ", "h": "どこ", "r": "doko", "m": "哪裡", "ex": "駅はどこですか。", "exm": "車站在哪裡？"},
+  {"g": "副詞・疑問詞", "k": "どこか", "h": "どこか", "r": "doko ka", "m": "某處", "ex": "どこかへ行きたいです。", "exm": "想去某處。"},
+{"g": "副詞・疑問詞", "k": "いつ", "h": "いつ", "r": "itsu", "m": "什麼時候", "ex": "いつ日本へ行きますか。", "exm": "什麼時候去日本？"},
+  {"g": "副詞・疑問詞", "k": "いくら", "h": "いくら", "r": "ikura", "m": "多少錢", "ex": "これはいくらですか。", "exm": "這個多少錢？"},
+  {"g": "副詞・疑問詞", "k": "いくつ", "h": "いくつ", "r": "ikutsu", "m": "幾個／幾歲", "ex": "りんごをいくつ買いますか。", "exm": "買幾個蘋果？"},
+  {"g": "副詞・疑問詞", "k": "どう", "h": "どう", "r": "dō", "m": "如何／怎麼樣", "ex": "この映画はどうでしたか。", "exm": "這部電影怎麼樣？"},
+  {"g": "副詞・疑問詞", "k": "どうして", "h": "どうして", "r": "dōshite", "m": "為什麼", "ex": "どうして休みますか。", "exm": "為什麼請假？"},
+  {"g": "副詞・疑問詞", "k": "どんな", "h": "どんな", "r": "donna", "m": "什麼樣的", "ex": "どんな本が好きですか。", "exm": "喜歡什麼樣的書？"},
+  {"g": "副詞・疑問詞", "k": "どの", "h": "どの", "r": "dono", "m": "哪一個（＋名詞）", "ex": "どの傘があなたのですか。", "exm": "哪把傘是你的？"},
+  {"g": "副詞・疑問詞", "k": "どちら", "h": "どちら", "r": "dochira", "m": "哪邊／哪一位", "ex": "お手洗いはどちらですか。", "exm": "洗手間在哪邊？"},
+  {"g": "副詞・疑問詞", "k": "もっと", "h": "もっと", "r": "motto", "m": "更／再多", "ex": "もっと勉強します。", "exm": "更努力讀書。"},
+  {"g": "副詞・疑問詞", "k": "ずっと", "h": "ずっと", "r": "zutto", "m": "一直", "ex": "ずっと待っていました。", "exm": "一直都在等。"},
+{"g": "副詞・疑問詞", "k": "ちょうど", "h": "ちょうど", "r": "chōdo", "m": "剛好", "ex": "ちょうどいいです。", "exm": "剛剛好。"},
+  {"g": "副詞・疑問詞", "k": "やはり", "h": "やはり", "r": "yahari", "m": "果然", "ex": "やはり雨ですね。", "exm": "果然下雨了呢。"},
+  {"g": "副詞・疑問詞", "k": "なぜ", "h": "なぜ", "r": "naze", "m": "為何", "ex": "なぜ遅れましたか。", "exm": "為何遲到？"},
+  {"g": "副詞・疑問詞", "k": "いくらでも", "h": "いくらでも", "r": "ikura demo", "m": "要多少有多少", "ex": "いくらでもあります。", "exm": "要多少有多少。"},
+  {"g": "副詞・疑問詞", "k": "だんだん", "h": "だんだん", "r": "dandan", "m": "漸漸", "ex": "だんだん暖かくなります。", "exm": "漸漸變暖。"}
+];
+const DEMONSTRATIVES = [
+  {"g": "指示・位置", "k": "これ", "h": "これ", "r": "kore", "m": "這個", "ex": "これは本です。", "exm": "這是書。"},
+  {"g": "指示・位置", "k": "それ", "h": "それ", "r": "sore", "m": "那個", "ex": "それをください。", "exm": "請給我那個。"},
+  {"g": "指示・位置", "k": "あれ", "h": "あれ", "r": "are", "m": "那個（遠處）", "ex": "あれは山です。", "exm": "那是山。"},
+  {"g": "指示・位置", "k": "ここ", "h": "ここ", "r": "koko", "m": "這裡", "ex": "ここは静かです。", "exm": "這裡很安靜。"},
+  {"g": "指示・位置", "k": "そこ", "h": "そこ", "r": "soko", "m": "那裡", "ex": "そこに座ってください。", "exm": "請坐在那裡。"},
+{"g": "指示・位置", "k": "あそこ", "h": "あそこ", "r": "asoko", "m": "那裡（遠處）", "ex": "あそこに駅があります。", "exm": "那裡有車站。"},
+  {"g": "指示・位置", "k": "こちら", "h": "こちら", "r": "kochira", "m": "這邊／這位", "ex": "こちらへどうぞ。", "exm": "請往這邊。"},
+  {"g": "指示・位置", "k": "そちら", "h": "そちら", "r": "sochira", "m": "那邊／那位", "ex": "そちらは銀行です。", "exm": "那邊是銀行。"},
+  {"g": "指示・位置", "k": "あちら", "h": "あちら", "r": "achira", "m": "那邊（遠處）", "ex": "あちらが出口です。", "exm": "那邊是出口。"},
+  {"g": "指示・位置", "k": "この", "h": "この", "r": "kono", "m": "這（＋名詞）", "ex": "この人は先生です。", "exm": "這位是老師。"},
+  {"g": "指示・位置", "k": "その", "h": "その", "r": "sono", "m": "那（＋名詞）", "ex": "そのかばんは高いです。", "exm": "那個包包很貴。"},
+  {"g": "指示・位置", "k": "あの", "h": "あの", "r": "ano", "m": "那（遠處＋名詞）", "ex": "あの建物は大きいです。", "exm": "那棟建築很大。"},
+  {"g": "指示・位置", "k": "上", "h": "うえ", "r": "ue", "m": "上", "ex": "机の上に本があります。", "exm": "桌上有書。"},
+  {"g": "指示・位置", "k": "下", "h": "した", "r": "shita", "m": "下", "ex": "椅子の下に猫がいます。", "exm": "椅子下有貓。"},
+  {"g": "指示・位置", "k": "前", "h": "まえ", "r": "mae", "m": "前", "ex": "駅の前にバス停があります。", "exm": "車站前有公車站。"},
+{"g": "指示・位置", "k": "後ろ", "h": "うしろ", "r": "ushiro", "m": "後", "ex": "後ろに人がいます。", "exm": "後面有人。"},
+  {"g": "指示・位置", "k": "右", "h": "みぎ", "r": "migi", "m": "右", "ex": "右へ曲がります。", "exm": "向右轉。"},
+  {"g": "指示・位置", "k": "左", "h": "ひだり", "r": "hidari", "m": "左", "ex": "左にコンビニがあります。", "exm": "左邊有便利店。"},
+  {"g": "指示・位置", "k": "中", "h": "なか", "r": "naka", "m": "裡面", "ex": "箱の中に手紙があります。", "exm": "盒子裡有信。"},
+  {"g": "指示・位置", "k": "外", "h": "そと", "r": "soto", "m": "外面", "ex": "外で遊んでいます。", "exm": "在外面玩。"},
+  {"g": "指示・位置", "k": "隣", "h": "となり", "r": "tonari", "m": "隔壁", "ex": "隣の部屋は教室です。", "exm": "隔壁房間是教室。"},
+  {"g": "指示・位置", "k": "近く", "h": "ちかく", "r": "chikaku", "m": "附近", "ex": "駅の近くにスーパーがあります。", "exm": "車站附近有超市。"},
+  {"g": "指示・位置", "k": "そば", "h": "そば", "r": "soba", "m": "旁邊", "ex": "窓のそばに座ります。", "exm": "坐在窗邊。"},
+  {"g": "指示・位置", "k": "間", "h": "あいだ", "r": "aida", "m": "之間", "ex": "銀行と郵便局の間です。", "exm": "在銀行和郵局之間。"},
+  {"g": "指示・位置", "k": "向こう", "h": "むこう", "r": "mukō", "m": "對面／那邊", "ex": "川の向こうに町があります。", "exm": "河對面有城鎮。"}
+];
+const COUNTERS = [
+  {"g": "量詞", "k": "〜つ", "h": "〜つ", "r": "-tsu", "m": "個（泛用）", "ex": "りんごを三つ買います。", "exm": "買三個蘋果。", "table": "1:ひとつ(不規則) 2:ふたつ(不規則) 3:みっつ(不規則) 4:よっつ(不規則) 5:いつつ(不規則) 6:むっつ(不規則) 7:ななつ(不規則) 8:やっつ(不規則) 9:ここのつ(不規則) 10:とお(不規則)"},
+  {"g": "量詞", "k": "〜人", "h": "〜にん", "r": "-nin", "m": "人", "ex": "家族は四人です。", "exm": "家裡有四個人。", "table": "1:ひとり(不規則) 2:ふたり(不規則) 3:さんにん 4:よにん(不規則) 5:ごにん 6:ろくにん 7:しちにん/ななにん 8:はちにん 9:きゅうにん 10:じゅうにん"},
+  {"g": "量詞", "k": "〜枚", "h": "〜まい", "r": "-mai", "m": "張／片（扁平物）", "ex": "切手を二枚買います。", "exm": "買兩張郵票。", "table": "1:いちまい 2:にまい 3:さんまい 4:よんまい 5:ごまい 6:ろくまい 7:ななまい 8:はちまい 9:きゅうまい 10:じゅうまい"},
+  {"g": "量詞", "k": "〜本", "h": "〜ほん", "r": "-hon", "m": "支／條（細長物）", "ex": "ペンを一本貸してください。", "exm": "請借我一支筆。", "table": "1:いっぽん(不規則) 2:にほん 3:さんぼん(不規則) 4:よんほん 5:ごほん 6:ろっぽん(不規則) 7:ななほん 8:はっぽん(不規則) 9:きゅうほん 10:じゅっぽん(不規則)"},
+  {"g": "量詞", "k": "〜冊", "h": "〜さつ", "r": "-satsu", "m": "本（書籍）", "ex": "本を三冊読みました。", "exm": "讀了三本書。", "table": "1:いっさつ(不規則) 2:にさつ 3:さんさつ 4:よんさつ 5:ごさつ 6:ろくさつ 7:ななさつ 8:はっさつ(不規則) 9:きゅうさつ 10:じゅっさつ(不規則)"},
+{"g": "量詞", "k": "〜台", "h": "〜だい", "r": "-dai", "m": "台／輛（機器・車輛）", "ex": "車が二台あります。", "exm": "有兩輛車。", "table": "1:いちだい 2:にだい 3:さんだい 4:よんだい 5:ごだい 6:ろくだい 7:ななだい 8:はちだい 9:きゅうだい 10:じゅうだい"},
+  {"g": "量詞", "k": "〜個", "h": "〜こ", "r": "-ko", "m": "個（小型立體物）", "ex": "卵を六個買います。", "exm": "買六顆蛋。", "table": "1:いっこ(不規則) 2:にこ 3:さんこ 4:よんこ 5:ごこ 6:ろっこ(不規則) 7:ななこ 8:はっこ(不規則) 9:きゅうこ 10:じゅっこ(不規則)"},
+  {"g": "量詞", "k": "〜回", "h": "〜かい", "r": "-kai", "m": "次／回", "ex": "週に二回運動します。", "exm": "一週運動兩次。", "table": "1:いっかい(不規則) 2:にかい 3:さんかい 4:よんかい 5:ごかい 6:ろっかい(不規則) 7:ななかい 8:はっかい(不規則) 9:きゅうかい 10:じゅっかい(不規則)"},
+  {"g": "量詞", "k": "〜階", "h": "〜かい", "r": "-kai", "m": "樓層", "ex": "教室は三階です。", "exm": "教室在三樓。", "table": "1:いっかい(不規則) 2:にかい 3:さんがい(不規則) 4:よんかい 5:ごかい 6:ろっかい(不規則) 7:ななかい 8:はっかい(不規則) 9:きゅうかい 10:じゅっかい(不規則)"},
+  {"g": "量詞", "k": "〜歳", "h": "〜さい", "r": "-sai", "m": "歲", "ex": "弟は十歳です。", "exm": "弟弟十歲。", "table": "1:いっさい(不規則) 2:にさい 3:さんさい 4:よんさい 5:ごさい 6:ろくさい 7:ななさい 8:はっさい(不規則) 9:きゅうさい 10:じゅっさい(不規則)"},
+  {"g": "量詞", "k": "〜時", "h": "〜じ", "r": "-ji", "m": "點鐘", "ex": "七時に起きます。", "exm": "七點起床。", "table": "1:いちじ 2:にじ 3:さんじ 4:よじ(不規則) 5:ごじ 6:ろくじ 7:しちじ(不規則) 8:はちじ 9:くじ(不規則) 10:じゅうじ"},
+{"g": "量詞", "k": "〜分", "h": "〜ふん", "r": "-fun", "m": "分鐘", "ex": "十分待ってください。", "exm": "請等十分鐘。", "table": "1:いっぷん(不規則) 2:にふん 3:さんぷん(不規則) 4:よんぷん(不規則) 5:ごふん 6:ろっぷん(不規則) 7:ななふん 8:はっぷん(不規則) 9:きゅうふん 10:じゅっぷん(不規則)"},
+  {"g": "量詞", "k": "〜時間", "h": "〜じかん", "r": "-jikan", "m": "小時", "ex": "二時間勉強しました。", "exm": "讀了兩小時書。", "table": "1:いちじかん 2:にじかん 3:さんじかん 4:よじかん(不規則) 5:ごじかん 6:ろくじかん 7:しちじかん(不規則) 8:はちじかん 9:くじかん(不規則) 10:じゅうじかん"},
+  {"g": "量詞", "k": "〜週間", "h": "〜しゅうかん", "r": "-shūkan", "m": "週（期間）", "ex": "一週間休みます。", "exm": "休息一週。", "table": "1:いっしゅうかん(不規則) 2:にしゅうかん 3:さんしゅうかん 4:よんしゅうかん 5:ごしゅうかん 6:ろくしゅうかん 7:ななしゅうかん 8:はっしゅうかん(不規則) 9:きゅうしゅうかん 10:じゅっしゅうかん(不規則)"},
+  {"g": "量詞", "k": "〜日", "h": "〜にち", "r": "-nichi", "m": "天／號", "ex": "三日間旅行します。", "exm": "旅行三天。", "table": "1:ついたち(不規則) 2:ふつか(不規則) 3:みっか(不規則) 4:よっか(不規則) 5:いつか(不規則) 6:むいか(不規則) 7:なのか(不規則) 8:ようか(不規則) 9:ここのか(不規則) 10:とおか(不規則)"}
+];
+const GREETINGS = [
+  {"g": "招呼・常用語", "k": "おはようございます", "h": "おはようございます", "r": "ohayō gozaimasu", "m": "早安", "ex": "先生、おはようございます。", "exm": "老師，早安。"},
+{"g": "招呼・常用語", "k": "こんにちは", "h": "こんにちは", "r": "konnichiwa", "m": "午安／你好", "ex": "こんにちは、元気ですか。", "exm": "你好，最近好嗎？"},
+  {"g": "招呼・常用語", "k": "こんばんは", "h": "こんばんは", "r": "konbanwa", "m": "晚安", "ex": "こんばんは、いい夜ですね。", "exm": "晚安，今晚真好呢。"},
+  {"g": "招呼・常用語", "k": "ありがとうございます", "h": "ありがとうございます", "r": "arigatō gozaimasu", "m": "謝謝", "ex": "手伝ってくれてありがとうございます。", "exm": "謝謝你幫忙。"},
+  {"g": "招呼・常用語", "k": "すみません", "h": "すみません", "r": "sumimasen", "m": "不好意思／對不起", "ex": "すみません、駅はどこですか。", "exm": "不好意思，車站在哪裡？"},
+  {"g": "招呼・常用語", "k": "ごめんなさい", "h": "ごめんなさい", "r": "gomen nasai", "m": "對不起", "ex": "遅れてごめんなさい。", "exm": "遲到了對不起。"},
+  {"g": "招呼・常用語", "k": "お願いします", "h": "おねがいします", "r": "onegai shimasu", "m": "拜託／請多指教", "ex": "どうぞよろしくお願いします。", "exm": "請多指教。"},
+  {"g": "招呼・常用語", "k": "いただきます", "h": "いただきます", "r": "itadakimasu", "m": "開動了（餐前）", "ex": "いただきます。", "exm": "開動了。"},
+  {"g": "招呼・常用語", "k": "ごちそうさま", "h": "ごちそうさまでした", "r": "gochisōsama", "m": "謝謝招待（餐後）", "ex": "ごちそうさまでした。", "exm": "謝謝招待。"},
+  {"g": "招呼・常用語", "k": "いってきます", "h": "いってきます", "r": "itte kimasu", "m": "我出門了", "ex": "母、いってきます。", "exm": "媽媽，我出門了。"},
+{"g": "招呼・常用語", "k": "いってらっしゃい", "h": "いってらっしゃい", "r": "itte rasshai", "m": "路上小心／走好", "ex": "いってらっしゃい。", "exm": "路上小心。"},
+  {"g": "招呼・常用語", "k": "ただいま", "h": "ただいま", "r": "tadaima", "m": "我回來了", "ex": "ただいま帰りました。", "exm": "我回來了。"},
+  {"g": "招呼・常用語", "k": "おかえり", "h": "おかえりなさい", "r": "okaeri", "m": "歡迎回來", "ex": "おかえりなさい。", "exm": "歡迎回來。"},
+  {"g": "招呼・常用語", "k": "失礼します", "h": "しつれいします", "r": "shitsurei shimasu", "m": "失禮了／告辭", "ex": "お先に失礼します。", "exm": "我先告辭了。"},
+  {"g": "招呼・常用語", "k": "お疲れ様", "h": "おつかれさま", "r": "otsukaresama", "m": "辛苦了", "ex": "今日もお疲れ様でした。", "exm": "今天也辛苦了。"},
+  {"g": "招呼・常用語", "k": "頑張って", "h": "がんばって", "r": "ganbatte", "m": "加油", "ex": "試験、頑張ってください。", "exm": "考試加油。"},
+  {"g": "招呼・常用語", "k": "もちろん", "h": "もちろん", "r": "mochiron", "m": "當然", "ex": "もちろんです。", "exm": "當然。"},
+  {"g": "招呼・常用語", "k": "たぶん", "h": "たぶん", "r": "tabun", "m": "大概", "ex": "明日はたぶん晴れです。", "exm": "明天大概是晴天。"},
+  {"g": "招呼・常用語", "k": "きっと", "h": "きっと", "r": "kitto", "m": "一定", "ex": "きっと大丈夫です。", "exm": "一定沒問題。"},
+{"g": "招呼・常用語", "k": "さようなら", "h": "さようなら", "r": "sayōnara", "m": "再見", "ex": "先生、さようなら。", "exm": "老師，再見。"}
+];
+;
+
+function normalizeStr(s) { return String(s || "").normalize("NFKC").toLowerCase(); }
+function escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function rubyJP(text) { return escapeHtml(text == null ? "" : text); }
+function rubyWord(k, h) {
+  k = k == null ? "" : String(k); h = h == null ? "" : String(h);
+  if (!k || k === h) return escapeHtml(h || k);
+  return `<ruby>${escapeHtml(k)}<rt>${escapeHtml(h)}</rt></ruby>`;
+}
+function adjForms(it) {
+  const isI = it.adjType === "i";
+  const k = it.k || "";
+  const hs = it.hs || "";
+  if (isI) {
+    return {
+      now: k,
+      neg: hs + "くない",
+      past: hs + "かった",
+      pastNeg: hs + "くなかった",
+      te: hs + "くて",
+      adv: hs + "く",
+      mod: k
+    };
+  }
+  return {
+    now: k,
+    neg: k + "じゃない",
+    past: k + "だった",
+pastNeg: k + "じゃなかった",
+    te: k + "で",
+    adv: k + "に",
+    mod: k + "な"
+  };
+}
+
+const _seenNounKeys = new Set();
+for (let i = NOUNS.length - 1; i >= 0; i--) {
+  const nk = NOUNS[i].k + "|" + NOUNS[i].h;
+  if (_seenNounKeys.has(nk)) NOUNS.splice(i, 1); else _seenNounKeys.add(nk);
+}
+NOUNS.forEach(it => { it.type = "noun"; it._search = normalizeStr([it.k, it.h, it.r, it.m, it.ex, it.exm].join(" ")); });
+VERBS.forEach(it => { it.type = "verb"; it._search = normalizeStr([it.k, it.h, it.r, it.m, it.masu, it.ex, it.exm].join(" ")); });
+ADJS.forEach(it => {
+  it.adjType = it.adjType || it.type || "i";
+  it.type = "adj";
+  it._search = normalizeStr([it.k, it.h, it.r, it.m, it.g, it.ex, it.exm].join(" "));
+});
+
+const CONFUSING_KANA = new Set(["シ","ツ","ソ","ン","ク","タ","ワ","ウ"]);
+const KANA_CONFUSE_TIP = {
+  "シ":"易混淆：シ（由下往上畫、兩點偏橫）vs ツ（由上往下畫、點偏直）",
+  "ツ":"易混淆：ツ（由上往下畫）vs シ（由下往上畫）",
+  "ソ":"易混淆：ソ（點偏直、一筆往下）vs ン（點偏橫、一筆往上）",
+  "ン":"易混淆：ン（點偏橫、一筆往上）vs ソ（點偏直、一筆往下）",
+  "ク":"易混淆：ク（角較圓潤、開口向左下）vs タ（像夕字加一撇）",
+"タ":"易混淆：タ（像夕字加一撇）vs ク",
+  "ワ":"易混淆：ワ（上部較平）vs ウ（頂部有短豎）",
+  "ウ":"易混淆：ウ（頂部有短豎）vs ワ"
+};
+const KATA_WORDS = {
+  "ア":["アイス","冰淇淋"],"イ":["インク","墨水"],"ウ":["ウール","羊毛"],"エ":["エアコン","冷氣"],"オ":["オーブン","焗爐"],
+  "カ":["カメラ","相機"],"キ":["キロ","公里"],"ク":["クラス","班級"],"ケ":["ケーキ","蛋糕"],"コ":["コーヒー","咖啡"],
+  "サ":["サラダ","沙律"],"シ":["シャツ","襯衫"],"ス":["スーパー","超市"],"セ":["センター","中心"],"ソ":["ソファ","沙發"],
+  "タ":["タクシー","的士"],"チ":["チーム","隊伍"],"ツ":["ツアー","旅行團"],"テ":["テレビ","電視"],"ト":["トマト","番茄"],
+  "ナ":["ナイフ","刀"],"ニ":["ニュース","新聞"],"ヌ":["ヌードル","麵"],"ネ":["ネクタイ","領帶"],"ノ":["ノート","筆記本"],
+  "ハ":["バス","巴士"],"ヒ":["ヒーロー","英雄"],"フ":["フォーク","叉"],"ヘ":["ヘリ","直升機"],"ホ":["ホテル","酒店"],
+  "マ":["マスク","口罩"],"ミ":["ミルク","牛奶"],"ム":["ムード","氣氛"],"メ":["メニュー","菜單"],"モ":["モデル","模特兒"],
+  "ヤ":["ヤング","年輕"],"ユ":["ユニフォーム","制服"],"ヨ":["ヨーグルト","乳酪"],
+  "ラ":["ラーメン","拉麵"],"リ":["リボン","絲帶"],"ル":["ルール","規則"],"レ":["レモン","檸檬"],"ロ":["ロケット","火箭"],
+  "ワ":["ワイン","果物酒"],"ヲ":["ヲ（助詞）","少作片假名詞"],"ン":["ン（撥音）","不放詞首"],
+  "ガ":["ガラス","玻璃"],"ギ":["ギター","結他"],"グ":["グループ","群組"],"ゲ":["ゲーム","遊戲"],"ゴ":["ゴルフ","高爾夫"],
+"ザ":["デザイン","設計"],"ジ":["ジュース","果汁"],"ズ":["ズボン","長褲"],"ゼ":["ゼロ","零"],"ゾ":["ゾーン","區域"],
+  "ダ":["ダンス","舞蹈"],"ヂ":["ヂ（少用）","外來語少用"],"ヅ":["ヅ（少用）","外來語少用"],"デ":["デパート","百貨公司"],"ド":["ドア","門"],
+  "バ":["バス","巴士"],"ビ":["ビール","啤酒"],"ブ":["ブレーキ","煞車"],"ベ":["ベッド","床"],"ボ":["ボール","球"],
+  "パ":["パン","麵包"],"ピ":["ピアノ","鋼琴"],"プ":["プレゼント","禮物"],"ペ":["ペン","筆"],"ポ":["ポスト","郵筒"]
+};
+
+const KANA = {
+  gojuon:[
+    {h:"あ",k:"ア",r:"a",origin:"安",words:[["朝 あさ","早上"],["雨 あめ","雨"]]},
+    {h:"い",k:"イ",r:"i",origin:"以",words:[["犬 いぬ","狗"],["家 いえ","家"]]},
+    {h:"う",k:"ウ",r:"u",origin:"宇",words:[["海 うみ","海"],["歌 うた","歌"]]},
+    {h:"え",k:"エ",r:"e",origin:"衣",words:[["絵 え","畫"],["駅 えき","車站"]]},
+    {h:"お",k:"オ",r:"o",origin:"於",words:[["男 おとこ","男人"],["お茶 おちゃ","茶"]]},
+    {h:"か",k:"カ",r:"ka",origin:"加",words:[["家族 かぞく","家人"],["傘 かさ","傘"]]},
+    {h:"き",k:"キ",r:"ki",origin:"幾",words:[["木 き","樹"],["北 きた","北"]]},
+    {h:"く",k:"ク",r:"ku",origin:"久",words:[["口 くち","嘴"],["靴 くつ","鞋"]]},
+    {h:"け",k:"ケ",r:"ke",origin:"計",words:[["毛 け","毛"],["今朝 けさ","今早"]]},
+{h:"こ",k:"コ",r:"ko",origin:"己",words:[["子供 こども","小孩"],["今 いま","現在"]]},
+    {h:"さ",k:"サ",r:"sa",origin:"左",words:[["魚 さかな","魚"],["坂 さか","斜坡"]]},
+    {h:"し",k:"シ",r:"shi",origin:"之",words:[["下 した","下面"],["試験 しけん","考試"]]},
+    {h:"す",k:"ス",r:"su",origin:"寸",words:[["少し すこし","一點"],["巣 す","鳥巢"]]},
+    {h:"せ",k:"セ",r:"se",origin:"世",words:[["背 せ","背"],["世界 せかい","世界"]]},
+    {h:"そ",k:"ソ",r:"so",origin:"曾",words:[["空 そら","天空"],["外 そと","外面"]]},
+    {h:"た",k:"タ",r:"ta",origin:"太",words:[["卵 たまご","雞蛋"],["台所 だいどころ","廚房"]]},
+    {h:"ち",k:"チ",r:"chi",origin:"知",words:[["父 ちち","父親"],["地図 ちず","地圖"]]},
+    {h:"つ",k:"ツ",r:"tsu",origin:"川",words:[["机 つくえ","書桌"],["次 つぎ","下一個"]]},
+    {h:"て",k:"テ",r:"te",origin:"天",words:[["手 て","手"],["天気 てんき","天氣"]]},
+    {h:"と",k:"ト",r:"to",origin:"止",words:[["図書館 としょかん","圖書館"],["鳥 とり","鳥"]]},
+    {h:"な",k:"ナ",r:"na",origin:"奈",words:[["中 なか","裡面"],["夏 なつ","夏天"]]},
+    {h:"に",k:"ニ",r:"ni",origin:"仁",words:[["肉 にく","肉"],["庭 にわ","庭院"]]},
+    {h:"ぬ",k:"ヌ",r:"nu",origin:"奴",words:[["布 ぬの","布"],["沼 ぬま","沼澤"]]},
+{h:"ね",k:"ネ",r:"ne",origin:"祢",words:[["猫 ねこ","貓"],["根 ね","根"]]},
+    {h:"の",k:"ノ",r:"no",origin:"乃",words:[["海苔 のり","紫菜"],["喉 のど","喉嚨"]]},
+    {h:"は",k:"ハ",r:"ha",origin:"波",words:[["花 はな","花"],["母 はは","母親"]]},
+    {h:"ひ",k:"ヒ",r:"hi",origin:"比",words:[["人 ひと","人"],["火 ひ","火"]]},
+    {h:"ふ",k:"フ",r:"fu",origin:"不",words:[["冬 ふゆ","冬天"],["船 ふね","船"]]},
+    {h:"へ",k:"ヘ",r:"he",origin:"部",words:[["部屋 へや","房間"],["下手 へた","笨拙"]]},
+    {h:"ほ",k:"ホ",r:"ho",origin:"保",words:[["本 ほん","書"],["星 ほし","星星"]]},
+    {h:"ま",k:"マ",r:"ma",origin:"末",words:[["町 まち","城鎮"],["窓 まど","窗"]]},
+    {h:"み",k:"ミ",r:"mi",origin:"美",words:[["水 みず","水"],["耳 みみ","耳朵"]]},
+    {h:"む",k:"ム",r:"mu",origin:"武",words:[["村 むら","村落"],["無理 むり","勉強"]]},
+    {h:"め",k:"メ",r:"me",origin:"女",words:[["目 め","眼睛"],["麺 めん","麵條"]]},
+    {h:"も",k:"モ",r:"mo",origin:"毛",words:[["森 もり","森林"],["門 もん","門"]]},
+    {h:"や",k:"ヤ",r:"ya",origin:"也",words:[["山 やま","山"],["野菜 やさい","蔬菜"]]},
+    {h:"ゆ",k:"ユ",r:"yu",origin:"由",words:[["雪 ゆき","雪"],["湯 ゆ","熱水"]]},
+{h:"よ",k:"ヨ",r:"yo",origin:"與",words:[["夜 よる","晚上"],["横 よこ","旁邊"]]},
+    {h:"ら",k:"ラ",r:"ra",origin:"良",words:[["ラジオ らじお","收音機"],["楽 たのしみ","樂趣"]]},
+    {h:"り",k:"リ",r:"ri",origin:"利",words:[["林檎 りんご","蘋果"],["理 り","道理"]]},
+    {h:"る",k:"ル",r:"ru",origin:"留",words:[["類 るい","種類"],["瑠璃 るり","藍寶石"]]},
+    {h:"れ",k:"レ",r:"re",origin:"礼",words:[["冷蔵庫 れいぞうこ","冰箱"],["例 れい","例子"]]},
+    {h:"ろ",k:"ロ",r:"ro",origin:"呂",words:[["廊下 ろうか","走廊"],["論 ろん","議論"]]},
+    {h:"わ",k:"ワ",r:"wa",origin:"和",words:[["話 はなし","話題"],["脇 わき","旁側"]]},
+    {h:"を",k:"ヲ",r:"wo",origin:"遠",words:[["終わり おわり","結束"],["追う おう","追逐"]]},
+    {h:"ん",k:"ン",r:"n",origin:"爾",words:[["音 おと","聲音"],["本 ほん","書"]]}
+  ],
+  dakuten:[
+    {h:"が",k:"ガ",r:"ga",origin:"か",words:[["学校 がっこう","學校"],["鐘 かね","鐘"]]},
+    {h:"ぎ",k:"ギ",r:"gi",origin:"き",words:[["授業 じゅぎょう","課堂"],["着物 きもの","和服"]]},
+    {h:"ぐ",k:"グ",r:"gu",origin:"く",words:[["靴 くつ","鞋"],["具合 ぐあい","狀況"]]},
+    {h:"げ",k:"ゲ",r:"ge",origin:"け",words:[["現金 げんきん","現金"],["今朝 けさ","今早"]]},
+    {h:"ご",k:"ゴ",r:"go",origin:"こ",words:[["午後 ごご","下午"],["言葉 ことば","詞語"]]},
+{h:"ざ",k:"ザ",r:"za",origin:"さ",words:[["雑誌 ざっし","雜誌"],["座席 ざせき","座位"]]},
+    {h:"じ",k:"ジ",r:"ji",origin:"し",words:[["時間 じかん","時間"],["試験 しけん","考試"]]},
+    {h:"ず",k:"ズ",r:"zu",origin:"す",words:[["図鑑 ずかん","圖鑑"],["巣 す","鳥巢"]]},
+    {h:"ぜ",k:"ゼ",r:"ze",origin:"せ",words:[["是非 ぜひ","務必"],["世界 せかい","世界"]]},
+    {h:"ぞ",k:"ゾ",r:"zo",origin:"そ",words:[["象 ぞう","大象"],["外 そと","外面"]]},
+    {h:"だ",k:"ダ",r:"da",origin:"た",words:[["台所 だいどころ","廚房"],["卵 たまご","雞蛋"]]},
+    {h:"ぢ",k:"ヂ",r:"ji",origin:"ち",words:[["地図 ちず","地圖"],["父 ちち","父親"]]},
+    {h:"づ",k:"ヅ",r:"zu",origin:"つ",words:[["机 つくえ","書桌"],["次 つぎ","下一個"]]},
+    {h:"で",k:"デ",r:"de",origin:"て",words:[["天気 てんき","天氣"],["手 て","手"]]},
+    {h:"ど",k:"ド",r:"do",origin:"と",words:[["鳥 とり","鳥"],["図書館 としょかん","圖書館"]]},
+    {h:"ば",k:"バ",r:"ba",origin:"は",words:[["花 はな","花"],["馬 うま","馬"]]},
+    {h:"び",k:"ビ",r:"bi",origin:"ひ",words:[["人 ひと","人"],["火 ひ","火"]]},
+    {h:"ぶ",k:"ブ",r:"bu",origin:"ふ",words:[["船 ふね","船"],["冬 ふゆ","冬天"]]},
+    {h:"べ",k:"ベ",r:"be",origin:"へ",words:[["部屋 へや","房間"],["下手 へた","笨拙"]]},
+{h:"ぼ",k:"ボ",r:"bo",origin:"ほ",words:[["本 ほん","書"],["星 ほし","星星"]]}
+  ],
+  handakuten:[
+    {h:"ぱ",k:"パ",r:"pa",origin:"は",words:[["パン ぱん","麵包"],["花 はな","花"]]},
+    {h:"ぴ",k:"ピ",r:"pi",origin:"ひ",words:[["ピアノ ぴあの","鋼琴"],["人 ひと","人"]]},
+    {h:"ぷ",k:"プ",r:"pu",origin:"ふ",words:[["プレゼント ぷれぜんと","禮物"],["船 ふね","船"]]},
+    {h:"ぺ",k:"ペ",r:"pe",origin:"へ",words:[["ペン ぺん","鋼筆"],["部屋 へや","房間"]]},
+    {h:"ぽ",k:"ポ",r:"po",origin:"ほ",words:[["ポスト ぽすと","郵筒"],["本 ほん","書"]]}
+  ],
+  yoon:[
+    {h:"きゃ",k:"キャ",r:"kya",origin:"き",words:[["客席 きゃくせき","座位"],["今日 きょう","今天"]]},
+    {h:"きゅ",k:"キュ",r:"kyu",origin:"き",words:[["急ぐ いそぐ","趕緊"],["九 きゅう","九"]]},
+    {h:"きょ",k:"キョ",r:"kyo",origin:"き",words:[["今日 きょう","今天"],["教室 きょうしつ","教室"]]},
+    {h:"しゃ",k:"シャ",r:"sha",origin:"し",words:[["写真 しゃしん","照片"],["車 くるま","車"]]},
+    {h:"しゅ",k:"シュ",r:"shu",origin:"し",words:[["週末 しゅうまつ","週末"],["趣味 しゅみ","嗜好"]]},
+    {h:"しょ",k:"ショ",r:"sho",origin:"し",words:[["料理 りょうり","料理"],["図書館 としょかん","圖書館"]]},
+    {h:"ちゃ",k:"チャ",r:"cha",origin:"ち",words:[["茶 ちゃ","茶"],["父 ちち","父親"]]},
+{h:"ちゅ",k:"チュ",r:"chu",origin:"ち",words:[["注意 ちゅうい","注意"],["地図 ちず","地圖"]]},
+    {h:"ちょ",k:"チョ",r:"cho",origin:"ち",words:[["朝 あさ","早上"],["住所 じゅうしょ","住址"]]},
+    {h:"にゃ",k:"ニャ",r:"nya",origin:"に",words:[["猫 ねこ","貓"],["肉 にく","肉"]]},
+    {h:"にゅ",k:"ニュ",r:"nyu",origin:"に",words:[["入社 にゅうしゃ","入職"],["庭 にわ","庭院"]]},
+    {h:"にょ",k:"ニョ",r:"nyo",origin:"に",words:[["女 おんな","女人"],["日本 にほん","日本"]]},
+    {h:"ひゃ",k:"ヒャ",r:"hya",origin:"ひ",words:[["百 ひゃく","一百"],["人 ひと","人"]]},
+    {h:"ひゅ",k:"ヒュ",r:"hyu",origin:"ひ",words:[["飛行機 ひこうき","飛機"],["火 ひ","火"]]},
+    {h:"ひょ",k:"ヒョ",r:"hyo",origin:"ひ",words:[["評判 ひょうばん","評價"],["人 ひと","人"]]},
+    {h:"みゃ",k:"ミャ",r:"mya",origin:"み",words:[["耳 みみ","耳朵"],["水 みず","水"]]},
+    {h:"みゅ",k:"ミュ",r:"myu",origin:"み",words:[["妙 みょう","巧妙"],["水 みず","水"]]},
+    {h:"みょ",k:"ミョ",r:"myo",origin:"み",words:[["名前 なまえ","名字"],["耳 みみ","耳朵"]]},
+    {h:"りゃ",k:"リャ",r:"rya",origin:"り",words:[["林檎 りんご","蘋果"],["理 り","道理"]]},
+    {h:"りゅ",k:"リュ",r:"ryu",origin:"り",words:[["竜 りゅう","龍"],["林檎 りんご","蘋果"]]},
+{h:"りょ",k:"リョ",r:"ryo",origin:"り",words:[["料理 りょうり","料理"],["旅 たび","旅行"]]},
+    {h:"ぎゃ",k:"ギャ",r:"gya",origin:"ぎ",words:[["逆 さかさ","倒過來"],["着物 きもの","和服"]]},
+    {h:"ぎゅ",k:"ギュ",r:"gyu",origin:"ぎ",words:[["牛乳 ぎゅうにゅう","牛奶"],["授業 じゅぎょう","課堂"]]},
+    {h:"ぎょ",k:"ギョ",r:"gyo",origin:"ぎ",words:[["魚 さかな","魚"],["教科書 きょうかしょ","課本"]]},
+    {h:"じゃ",k:"ジャ",r:"ja",origin:"じ",words:[["時間 じかん","時間"],["試験 しけん","考試"]]},
+    {h:"じゅ",k:"ジュ",r:"ju",origin:"じ",words:[["住所 じゅうしょ","住址"],["授業 じゅぎょう","課堂"]]},
+    {h:"じょ",k:"ジョ",r:"jo",origin:"じ",words:[["女子 じょし","女性"],["時間 じかん","時間"]]},
+    {h:"びゃ",k:"ビャ",r:"bya",origin:"び",words:[["人 ひと","人"],["火 ひ","火"]]},
+    {h:"びゅ",k:"ビュ",r:"byu",origin:"び",words:[["人 ひと","人"],["火 ひ","火"]]},
+    {h:"びょ",k:"ビョ",r:"byo",origin:"び",words:[["病院 びょういん","醫院"],["人 ひと","人"]]},
+    {h:"ぴゃ",k:"ピャ",r:"pya",origin:"ぴ",words:[["ピアノ ぴあの","鋼琴"],["人 ひと","人"]]},
+    {h:"ぴゅ",k:"ピュ",r:"pyu",origin:"ぴ",words:[["ピアノ ぴあの","鋼琴"],["人 ひと","人"]]},
+    {h:"ぴょ",k:"ピョ",r:"pyo",origin:"ぴ",words:[["ピーマン ぴーまん","青椒"],["人 ひと","人"]]}
+]
+};
+
+function kanaDisplayText(item) {
+  const mode = prefs.kanaMode || "h";
+  if (mode === "k") return item.k;
+  if (mode === "both") return `${item.h} ${item.k}`;
+  return item.h;
+}
+
+function renderKana(filter) {
+  const box = $("kana-box"); box.innerHTML = "";
+  const s = normalizeStr(filter || "");
+  const mode = prefs.kanaMode || "h";
+  const makeSection = (title, list) => {
+    const sec = document.createElement("div"); sec.className = "kana-section";
+    const t = document.createElement("div"); t.className = "kana-title"; t.textContent = title;
+    const grid = document.createElement("div"); grid.className = "kana-grid";
+    list.forEach(item => {
+      const hit = !s || item.h.includes(s) || item.k.includes(s) || item.r.includes(s);
+      const isWarn = CONFUSING_KANA.has(item.k);
+      const cell = document.createElement("div");
+      cell.className = "kana-cell" + (hit ? "" : " dim") + (isWarn ? " warn" : "");
+      cell.innerHTML = `<span class="k ${mode === "both" ? "both" : ""}">${kanaDisplayText(item)}</span><span class="r">${item.r}</span>`;
+cell.addEventListener("click", () => openKanaModal(item));
+      grid.appendChild(cell);
+    });
+    sec.appendChild(t); sec.appendChild(grid); box.appendChild(sec);
+  };
+  makeSection("清音 ごじゅうおん", KANA.gojuon);
+  makeSection("濁音 だくおん", KANA.dakuten);
+  makeSection("半濁音 はんだくおん", KANA.handakuten);
+  makeSection("拗音 ようおん（含小字 ャ・ュ・ョ）", KANA.yoon);
+  makeSection("長音符・促音（片假名常用）", [
+    {h:"ー",k:"ー",r:"長音",origin:"片假名專屬",words:[["コーヒー","咖啡"],["ケーキ","蛋糕"]]},
+    {h:"っ",k:"ッ",r:"促音",origin:"小字 ッ",words:[["カップ","杯子"],["チケット","票"]]}
+  ]);
+}
+
+function openKanaModal(item) {
+  const modal = $("kana-modal");
+  const mode = prefs.kanaMode || "h";
+  const tip = KANA_CONFUSE_TIP[item.k] ? `<div class="kana-tip">${escapeHtml(KANA_CONFUSE_TIP[item.k])}</div>` : "";
+  const kataHead = item.k.slice(0, 1);
+  const kataEntry = KATA_WORDS[kataHead];
+  const kataWord = kataEntry
+    ? `<button class="kana-word" type="button" data-w="${kataEntry[0]}">${kataEntry[0]}　<span class="cm">${kataEntry[1]}</span></button>`
+: "";
+  const hiraWords = (item.words || []).map(w =>
+    `<button class="kana-word" type="button" data-w="${w[0]}">${w[0]}　<span class="cm">${w[1]}</span></button>`
+  ).join("");
+  const wordsHtml = mode === "k"
+    ? (kataWord || hiraWords || "<div class='cm'>暫無相關外來語</div>")
+    : (mode === "both" ? `${kataWord}${hiraWords || ""}` : (hiraWords || "<div class='cm'>暫無相關名詞</div>"));
+  const bigHtml = mode === "k"
+    ? `${item.k} <span class="kata">${item.h}</span>`
+    : `${item.h} <span class="kata">${item.k}</span>`;
+  modal.innerHTML = `
+    <div class="kana-modal-card">
+      <div class="kana-modal-head">
+        <div class="kana-big">${bigHtml}</div>
+        <div class="kana-rom">${item.r}</div>
+      </div>
+      ${tip}
+      <div class="kana-origin">出自漢字：${item.origin}</div>
+      <div class="kana-words">${wordsHtml}</div>
+      <div class="row-actions" style="justify-content:center;">
+        <button class="action-btn primary" type="button" id="km-speak">🔊 發聲</button>
+        <button class="action-btn" type="button" id="km-close">關閉</button>
+</div>
+    </div>`;
+  modal.hidden = false;
+  modal.classList.add("show");
+  modal.querySelector("#km-speak").addEventListener("click", () => speakJP(item.h));
+  modal.querySelector("#km-close").addEventListener("click", closeKanaModal);
+  modal.querySelectorAll(".kana-word").forEach(b => b.addEventListener("click", () => speakJP(b.dataset.w.replace(/^外來語：/, "").split(" ")[0])));
+  speakJP(item.h);
+}
+function closeKanaModal() {
+  const modal = $("kana-modal");
+  modal.classList.remove("show"); modal.hidden = true; modal.innerHTML = "";
+}
+document.addEventListener("click", e => {
+  const modal = $("kana-modal");
+  if (modal && !modal.hidden && e.target === modal) closeKanaModal();
+});
+document.addEventListener("keydown", e => {
+  const modal = $("kana-modal");
+  if (e.key === "Escape" && modal && !modal.hidden) closeKanaModal();
+});
+
+const READINGS = [
+  {passage:"わたしは毎朝七時に起きます。パンとコーヒーを食べて、八時に学校へ行きます。",cm:"我每天早上七點起床，吃麵包、喝咖啡，八點去學校。",q:"「わたし」は何時に学校へ行きますか。",options:["七時","八時","九時","六時"],answer:1},
+{passage:"この公園には犬と猫がいます。犬は公園の右側で寝ています。",cm:"這個公園有狗和貓，狗在公園右邊睡覺。",q:"公園には何がいますか。",options:["犬と鳥","犬と猫","猫と魚","犬と魚"],answer:1},
+  {passage:"母は料理が上手です。週末に母といっしょに料理を作ります。",cm:"媽媽很會做菜，週末我和媽媽一起做菜。",q:"誰が料理が上手ですか。",options:["わたし","父","母","友達"],answer:2},
+  {passage:"きのう友達と映画を見ました。映画はとても面白かったです。",cm:"昨天和朋友看了電影，電影很有趣。",q:"昨日何をしましたか。",options:["本を読んだ","映画を見た","買い物をした","料理を作った"],answer:1},
+  {passage:"うちの近くにスーパーがあります。毎晩そこで野菜を買います。",cm:"我家附近有超市，每晚在那買蔬菜。",q:"どこで野菜を買いますか。",options:["デパート","コンビニ","スーパー","病院"],answer:2},
+  {passage:"父は毎日車で会社へ行きます。母は電車で買い物に行きます。",cm:"爸爸每天開車去公司，媽媽坐電車去購物。",q:"父は何で会社へ行きますか。",options:["電車","バス","車","自転車"],answer:2},
+  {passage:"この部屋は明るくてきれいです。机の上に本が三冊あります。",cm:"這個房間明亮整潔，書桌上有三本書。",q:"机の上に本は何冊ありますか。",options:["一冊","二冊","三冊","四冊"],answer:2},
+  {passage:"夏休みに海へ行きました。友達と魚を釣りました。",cm:"暑假去了海邊，和朋友釣魚。",q:"夏休みにどこへ行きましたか。",options:["山","海","公園","学校"],answer:1},
+  {passage:"妹は歌が上手です。毎晩ラジオを聞きながら歌を歌います。",cm:"妹妹唱歌很好，每晚一邊聽收音機一邊唱歌。",q:"妹は何が上手ですか。",options:["料理","歌","絵","手紙"],answer:1},
+  {passage:"今朝六時に起きました。朝ご飯にパンと卵を食べました。",cm:"今早六點起床，早餐吃了麵包和蛋。",q:"今朝何時に起きましたか。",options:["六時","七時","八時","五時"],answer:0}
+];
+
+const LISTEN = [
+  {sentence:"わたしは毎朝七時に起きます。",q:"何時に起きますか。",options:["六時","七時","八時","九時"],answer:1},
+  {sentence:"母は電車で買い物に行きます。",q:"母は何で買い物に行きますか。",options:["車","バス","電車","自転車"],answer:2},
+  {sentence:"部屋の机の上に本が三冊あります。",q:"机の上に本は何冊ありますか。",options:["一冊","二冊","三冊","四冊"],answer:2},
+  {sentence:"きのう友達と映画を見ました。",q:"昨日誰と映画を見ましたか。",options:["家族","友達","先生","妹"],answer:1},
+  {sentence:"毎晩スーパーで野菜を買います。",q:"どこで野菜を買いますか。",options:["コンビニ","デパート","スーパー","病院"],answer:2},
+  {sentence:"夏休みに海へ魚を釣りに行きました。",q:"夏休みに何をしましたか。",options:["魚を釣った","本を読んだ","歌を歌った","料理を作った"],answer:0},
+  {sentence:"このパンはとてもおいしいです。",q:"パンはどうですか。",options:["まずい","おいしい","高い","暗い"],answer:1},
+  {sentence:"妹は毎晩ラジオを聞きます。",q:"妹は毎晩何を聞きますか。",options:["音楽","ニュース","ラジオ","本"],answer:2}
+];
+
+const DB_NAME = "n5_learning_v1", STORE = "kv", PREF_KEY = "n5_prefs_v1";
+const CONFIG = { practiceLen:10, practiceMin:5, practiceMax:20, examLen:30, examPass:100, pointsPer:6, examSeconds:600, srsIntervals:[1,3,7], historyMax:500, lazyPageSize:24 };
+
+let state = { fav:[], wrong:Object.create(null), stats:{attempts:0,correct:0}, history:[], nounFilter:"全部", verbFilter:"全部", adjFilter:"全部", gramFilter:"全部" };
+let prefs = { theme:"", tab:"vocab", vocabTab:"noun", kanaMode:"h", speechRate:0.85, quizScope:"all", quizType:"auto", hideKana:false, timerOn:false, practiceLen:10 };
+let dbAvailable = true, fallbackWarned = false, persistAsked = false, saveTimer = null;
+
+function keyOf(it) {
+  const pref = it.type === "verb" ? "v:" : it.type === "adj" ? "a:" : it.type === "gram" ? "g:" : it.type === "adv" ? "adv:" : it.type === "dem" ? "dem:" : it.type === "cnt" ? "cnt:" : it.type === "grt" ? "grt:" : "n:";
+  return pref + it.k + "|" + it.h;
+}
+function sanitizeWrong(v) {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    return {
+      count: Number.isFinite(v.count) ? Math.max(0, Math.floor(v.count)) : 0,
+      mastered: !!v.mastered,
+      level: Number.isFinite(v.level) ? Math.max(0, Math.min(3, Math.floor(v.level))) : 0,
+      interval: Number.isFinite(v.interval) ? Math.max(1, Math.floor(v.interval)) : 1,
+      due: Number.isFinite(v.due) ? v.due : 0
+    };
+  }
+  if (typeof v === "number" && Number.isFinite(v) && v >= 0) return { count:Math.floor(v), mastered:false, level:0, interval:1, due:0 };
+return null;
+}
+function sanitizeState(s) {
+  const out = { fav:[], wrong:Object.create(null), stats:{attempts:0,correct:0}, history:[], nounFilter:"全部", verbFilter:"全部", adjFilter:"全部", gramFilter:"全部" };
+  if (s && typeof s === "object") {
+    if (Array.isArray(s.fav)) out.fav = s.fav.filter(x => typeof x === "string" && x.length < 200);
+    if (s.wrong && typeof s.wrong === "object" && !Array.isArray(s.wrong)) {
+      for (const k of Object.keys(s.wrong)) { const w = sanitizeWrong(s.wrong[k]); if (w) out.wrong[k] = w; }
+    }
+    if (s.stats && typeof s.stats === "object") {
+      out.stats.attempts = Number.isFinite(s.stats.attempts) ? s.stats.attempts : 0;
+      out.stats.correct = Number.isFinite(s.stats.correct) ? s.stats.correct : 0;
+    }
+    if (Array.isArray(s.history)) {
+      const keep = ["t","at","k","h","m","correct","reading","listen","score","total","exam","raw","pass"];
+      out.history = s.history.slice(-CONFIG.historyMax).map(h => {
+        if (!h || typeof h !== "object") return null;
+const o = {}; keep.forEach(f => { if (h[f] !== undefined) o[f] = h[f]; }); return o;
+      }).filter(Boolean);
+    }
+    ["nounFilter","verbFilter","adjFilter","gramFilter"].forEach(f => { if (typeof s[f] === "string") out[f] = s[f]; });
+  }
+  return out;
+}
+function migrateKeys() {
+  const nounBy = new Map(), verbBy = new Map(), adjBy = new Map();
+  allPool().forEach(x => {
+    const key = x.k + "|" + x.h;
+    if (x.type === "noun") nounBy.set(key, x); else if (x.type === "verb") verbBy.set(key, x); else if (x.type === "adj") adjBy.set(key, x);
+  });
+  const remap = key => {
+    const m = /^([nva]):(.*)$/.exec(key); if (!m) return key;
+    const pref = m[1], suf = m[2];
+    const it = pref === "a" ? (adjBy.get(suf) || nounBy.get(suf) || verbBy.get(suf))
+      : pref === "v" ? (verbBy.get(suf) || nounBy.get(suf) || adjBy.get(suf))
+      : (nounBy.get(suf) || verbBy.get(suf) || adjBy.get(suf));
+    return it ? ((it.type === "verb" ? "v:" : it.type === "adj" ? "a:" : "n:") + suf) : key;
+};
+  state.fav = state.fav.map(remap);
+  const nextWrong = Object.create(null);
+  for (const k of Object.keys(state.wrong)) nextWrong[remap(k)] = state.wrong[k];
+  state.wrong = nextWrong;
+}
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const q = db.transaction(STORE, "readonly").objectStore(STORE).get(k);
+      q.onsuccess = () => res(q.result == null ? null : q.result); q.onerror = () => rej(q.error);
+    });
+  } catch (e) { dbAvailable = false; return null; }
+}
+async function idbSet(k, v) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const t = db.transaction(STORE, "readwrite");
+t.objectStore(STORE).put(v, k);
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    });
+  } catch (e) {
+    dbAvailable = false;
+    try { localStorage.setItem("n5_progress_fallback", JSON.stringify(v)); } catch (e2) {}
+    if (!fallbackWarned) { fallbackWarned = true; toast("此環境無法持久保存，請定期匯出備份"); }
+  }
+}
+async function loadState() {
+  let saved = await idbGet("progress");
+  if (saved == null) { try { saved = JSON.parse(localStorage.getItem("n5_progress_fallback") || "null"); } catch (e) {} }
+  state = sanitizeState(saved);
+  migrateKeys();
+  try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PREF_KEY) || "{}") }; } catch (e) {}
+  if (!prefs.theme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) prefs.theme = "dark";
+}
+function saveState() {
+  if (state.history && state.history.length > 500) state.history.splice(0, state.history.length - 500);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { idbSet("progress", state); }, 300);
+}
+function flushSave() { clearTimeout(saveTimer); idbSet("progress", state); }
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+let cachedVoices = [];
+function loadVoices() { try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch (e) {} }
+if ("speechSynthesis" in window) { loadVoices(); window.speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+function pickJaVoice() {
+  if (!cachedVoices.length) loadVoices();
+  return cachedVoices.find(v => v.lang && /^ja/i.test(v.lang)) || cachedVoices.find(v => /ja[-_]?jp/i.test(v.name || "")) || null;
+}
+function speakJP(text) {
+  if (!("speechSynthesis" in window)) { toast("此裝置不支援語音播放"); return; }
+  loadVoices();
+  const voice = pickJaVoice();
+  if (!voice) { toast("未偵測到日語語音：iOS 可到 設定＞輔助使用＞語音內容＞聲音 下載日語"); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.voice = voice;
+    u.rate = Number.isFinite(prefs.speechRate) ? Math.max(0.5, Math.min(2, prefs.speechRate)) : 0.85;
+window.speechSynthesis.speak(u);
+  } catch (e) { toast("語音播放失敗"); }
+}
+async function requestPersist() {
+  if (persistAsked) return; persistAsked = true;
+  if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) {} }
+}
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function applyTheme() {
+  document.documentElement.classList.toggle("dark", prefs.theme === "dark");
+  $("theme-btn").textContent = prefs.theme === "dark" ? "☀️" : "🌙";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", prefs.theme === "dark" ? "#12161c" : "#f6f3ec");
+}
+function updateStorageStatus() {
+  const el = $("storage-status");
+  if (el) el.textContent = dbAvailable ? "（儲存狀態：正常）" : "（儲存狀態：僅記憶體，請定期備份）";
+}
+function syncKanaModeUI() {
+  const mode = prefs.kanaMode || "h";
+  document.querySelectorAll(".kana-mode-bar .chip").forEach(b => b.classList.toggle("active", b.dataset.kmode === mode));
+}
+
+function switchVocabTab(vtab) {
+  if (!["noun","verb","adj","adv","dem","cnt","grt"].includes(vtab)) vtab = "noun";
+  prefs.vocabTab = vtab; savePrefs();
+  document.querySelectorAll(".vocab-tab").forEach(b => b.classList.toggle("active", b.dataset.vtab === vtab));
+  $("vocab-noun").hidden = vtab !== "noun";
+  $("vocab-verb").hidden = vtab !== "verb";
+  $("vocab-adj").hidden = vtab !== "adj";
+  if ($("vocab-adv")) $("vocab-adv").hidden = vtab !== "adv";
+  if ($("vocab-dem")) $("vocab-dem").hidden = vtab !== "dem";
+  if ($("vocab-cnt")) $("vocab-cnt").hidden = vtab !== "cnt";
+  if ($("vocab-grt")) $("vocab-grt").hidden = vtab !== "grt";
+  if (vtab === "noun") renderNouns(($("noun-search") || {}).value || "");
+  if (vtab === "verb") renderVerbs(($("verb-search") || {}).value || "");
+  if (vtab === "adj") renderAdjs(($("adj-search") || {}).value || "");
+if (vtab === "adv") renderExtraVocab(ADVERBS, "adv-list", ($("adv-search")||{}).value||"", "adv");
+  if (vtab === "dem") renderExtraVocab(DEMONSTRATIVES, "dem-list", ($("dem-search")||{}).value||"", "dem");
+  if (vtab === "cnt") renderExtraVocab(COUNTERS, "cnt-list", ($("cnt-search")||{}).value||"", "cnt");
+  if (vtab === "grt") renderExtraVocab(GREETINGS, "grt-list", ($("grt-search")||{}).value||"", "grt");
+}
+
+function renderExtraVocab(list, wrapId, filter, typeTag) {
+  const wrap = $(wrapId); if (!wrap) return;
+  const s = normalizeStr(filter || "");
+  const items = list.filter(it => !s || normalizeStr([it.k,it.h,it.r,it.m,it.ex,it.exm,it.table||""].join(" ")).includes(s));
+  if (!items.length) { emptyState(wrap, "無符合項目。"); return; }
+  wrap.innerHTML = "";
+  items.forEach(it => {
+    const obj = { ...it, type: typeTag };
+    const fav = state.fav.includes(keyOf(obj));
+    const card = document.createElement("div"); card.className = "card";
+    const tblHtml = it.table ? `<div class="romaji" style="white-space:pre-wrap;margin-top:6px;">${escapeHtml(it.table)}</div>` : "";
+card.innerHTML = `<div class="card-inner"><div class="verb-k" lang="ja">${escapeHtml(it.k)}</div><div class="romaji">${escapeHtml(it.r)}</div><div class="meaning">${escapeHtml(it.m)}</div>${tblHtml}${it.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(it.ex)}</span><div class="cm">${escapeHtml(it.exm||"")}</div></div>` : ""}<div class="row-actions"><button class="action-btn speak" type="button">🔊</button><button class="action-btn fav ${fav?"on":""}" type="button">${fav?"★":"☆"}</button></div></div>`;
+    card.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
+    card.querySelector(".fav").addEventListener("click", e => toggleFav(keyOf(obj), e.currentTarget));
+    wrap.appendChild(card);
+  });
+}
+
+
+function switchTab(tab) {
+  if (tab === "noun" || tab === "verb" || tab === "adj") { prefs.vocabTab = tab; tab = "vocab"; }
+  const validTabs = ["vocab","gram","kana","quiz","exam","nb"];
+  if (!validTabs.includes(tab)) tab = "vocab";
+  const currentQuizTab = quiz.mode === "exam" ? "exam" : "quiz";
+if (quiz.started && tab !== currentQuizTab) {
+    if (!confirm("測驗進行中，確定離開？目前作答將會清空。")) return;
+    quiz.started = false;
+    stopTimer();
+  }
+  prefs.tab = tab; savePrefs();
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  $("tab-" + (tab === "exam" ? "quiz" : tab)).classList.add("active");
+  document.querySelectorAll(".tab-btn, .nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "kana") { syncKanaModeUI(); renderKana(($("kana-search") || {}).value || ""); }
+  if (tab === "nb") renderNotebook();
+  if (tab === "vocab") switchVocabTab(prefs.vocabTab || "noun");
+  if (tab === "gram") { renderGramFilters(); renderGrammar(($("gram-search") || {}).value || ""); }
+  if (tab === "quiz" && !quiz.started) showQuizReady("practice");
+  if (tab === "exam" && !(quiz.started && quiz.mode === "exam")) showQuizReady("exam");
+}
+
+function matches(q, item) { const s = normalizeStr(q); return !s || (item._search || "").includes(s); }
+function cardFront(item) {
+  const kanji = item.k && item.k !== item.h ? `<span class="kanji">${rubyWord(item.k,item.h)}</span>` : "";
+  return `
+    <div class="front" lang="ja">
+      ${kanji || `<span class="kana">${item.h}</span>`}
+      <div class="romaji">${item.r}</div>
+      <div class="meaning">${item.m}</div>
+    </div>
+    <div class="back">
+      ${item.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(item.ex)}</span>${item.exm ? `<div class="cm">${item.exm}</div>` : ""}</div>` : ""}
+    </div>`;
+}
+
+const lazy = {
+  noun:{ wrap:$("noun-list"), list:[], idx:0, builder:nounCard, sentinel:null },
+  verb:{ wrap:$("verb-list"), list:[], idx:0, builder:verbCard, sentinel:null },
+  adj:{ wrap:$("adj-list"), list:[], idx:0, builder:adjCard, sentinel:null },
+  gram:{ wrap:$("gram-list"), list:[], idx:0, builder:gramCard, sentinel:null }
+};
+let lazyObserver = null;
+function ensureSentinel(wrap) {
+  let s = wrap.querySelector(".sentinel");
+  if (!s) { s = document.createElement("div"); s.className = "sentinel"; wrap.appendChild(s); }
+return s;
+}
+function resetLazy(key, list) {
+  const v = lazy[key];
+  if (v.sentinel && lazyObserver) lazyObserver.unobserve(v.sentinel);
+  v.list = list; v.idx = 0; v.wrap.innerHTML = "";
+  v.sentinel = ensureSentinel(v.wrap);
+  appendBatch(key);
+  if (!lazyObserver) lazyObserver = new IntersectionObserver(onLazy, { rootMargin:"240px 0px" });
+  lazyObserver.observe(v.sentinel);
+}
+function appendBatch(key) {
+  const v = lazy[key];
+  const batch = v.list.slice(v.idx, v.idx + CONFIG.lazyPageSize);
+  if (!batch.length) return;
+  const frag = document.createDocumentFragment();
+  batch.forEach(it => frag.appendChild(v.builder(it)));
+  v.idx += batch.length;
+  v.wrap.insertBefore(frag, ensureSentinel(v.wrap));
+}
+function onLazy(entries) {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const key = Object.keys(lazy).find(k => lazy[k].wrap === e.target.parentElement);
+    if (key && lazy[key].idx < lazy[key].list.length) appendBatch(key);
+  });
+}
+function emptyState(wrap, msg) { wrap.innerHTML = ""; const d = document.createElement("div"); d.className = "empty"; d.textContent = msg; wrap.appendChild(d); }
+function renderNounFilters() {
+  const box = $("noun-filters"); box.innerHTML = "";
+  const cats = ["全部", ...new Set(NOUNS.map(x => x.g))];
+  cats.forEach(c => {
+    const count = c === "全部" ? NOUNS.length : NOUNS.filter(x => x.g === c).length;
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "chip" + (state.nounFilter === c ? " active" : "");
+    b.textContent = `${c}（${count}）`;
+    b.addEventListener("click", () => { state.nounFilter = c; renderNounFilters(); renderNouns($("noun-search").value.trim()); });
+    box.appendChild(b);
+  });
+}
+function renderNouns(filter) {
+  let list = NOUNS.filter(it => matches(filter, it));
+  if (state.nounFilter !== "全部") list = list.filter(x => x.g === state.nounFilter);
+  if (!list.length) { emptyState($("noun-list"), filter ? `找不到「${filter}」。` : "目前無符合字詞。"); return; }
+  resetLazy("noun", list);
+}
+function nounCard(it) {
+  const fav = state.fav.includes(keyOf(it));
+  const card = document.createElement("div"); card.className = "card";
+card.innerHTML = `<div class="card-inner"><div class="flash" role="button" tabindex="0">${cardFront(it)}</div><div class="row-actions"><button class="action-btn speak" type="button">🔊</button>${it.ex ? `<button class="action-btn speak-ex" type="button">📖</button>` : ""}<button class="action-btn fav ${fav ? "on" : ""}" type="button">${fav ? "★" : "☆"}</button></div></div>`;
+  const flash = card.querySelector(".flash"), flip = () => card.classList.toggle("flipped");
+  flash.addEventListener("click", flip);
+  flash.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  card.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
+  const exBtn = card.querySelector(".speak-ex"); if (exBtn) exBtn.addEventListener("click", () => speakJP(it.ex));
+  card.querySelector(".fav").addEventListener("click", e => toggleFav(keyOf(it), e.currentTarget));
+  return card;
+}
+
+function renderVerbFilters() {
+  const box = $("verb-filters"); box.innerHTML = "";
+const cats = ["全部", ...new Set(VERBS.map(x => x.g))];
+  cats.forEach(c => {
+    const count = c === "全部" ? VERBS.length : VERBS.filter(x => x.g === c).length;
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "chip" + (state.verbFilter === c ? " active" : "");
+    b.textContent = `${c}（${count}）`;
+    b.addEventListener("click", () => { state.verbFilter = c; renderVerbFilters(); renderVerbs($("verb-search").value.trim()); });
+    box.appendChild(b);
+  });
+}
+function renderVerbs(filter) {
+  let list = VERBS.filter(it => matches(filter, it));
+  if (state.verbFilter !== "全部") list = list.filter(x => x.g === state.verbFilter);
+  if (!list.length) { emptyState($("verb-list"), filter ? `找不到「${filter}」。` : "目前無符合字詞。"); return; }
+  resetLazy("verb", list);
+}
+function verbCard(it) {
+  const fav = state.fav.includes(keyOf(it));
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="card-inner"><div class="verb-k" lang="ja">${rubyWord(it.k,it.h)}</div><div class="romaji">${it.r}</div><div class="verb-masu">${rubyJP(it.masu)}</div>${it.te ? `<div class="romaji">て形：${rubyJP(it.te)}</div>` : ""}<div class="meaning">${it.m}</div>${it.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(it.ex)}</span>${it.exm ? `<div class="cm">${it.exm}</div>` : ""}</div>` : ""}<div class="row-actions"><button class="action-btn speak" type="button">🔊</button>${it.ex ? `<button class="action-btn speak-ex" type="button">📖</button>` : ""}<button class="action-btn fav ${fav ? "on" : ""}" type="button">${fav ? "★" : "☆"}</button></div></div>`;
+card.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
+  const vEx = card.querySelector(".speak-ex"); if (vEx) vEx.addEventListener("click", () => speakJP(it.ex));
+  card.querySelector(".fav").addEventListener("click", e => toggleFav(keyOf(it), e.currentTarget));
+  return card;
+}
+
+function renderAdjFilters() {
+  const box = $("adj-filters"); box.innerHTML = "";
+  const cats = ["全部", ...new Set(ADJS.map(x => x.g))];
+  cats.forEach(c => {
+    const count = c === "全部" ? ADJS.length : ADJS.filter(x => x.g === c).length;
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "chip" + (state.adjFilter === c ? " active" : "");
+    b.textContent = `${c}（${count}）`;
+    b.addEventListener("click", () => { state.adjFilter = c; renderAdjFilters(); renderAdjs($("adj-search").value.trim()); });
+    box.appendChild(b);
+  });
+}
+function renderAdjs(filter) {
+  let list = ADJS.filter(it => matches(filter, it));
+  if (state.adjFilter !== "全部") list = list.filter(x => x.g === state.adjFilter);
+if (!list.length) { emptyState($("adj-list"), filter ? `找不到「${filter}」。` : "目前無符合形容詞。"); return; }
+  resetLazy("adj", list);
+}
+function adjCard(it) {
+  const fav = state.fav.includes(keyOf(it));
+  const isI = it.adjType === "i";
+  const f = adjForms(it);
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="card-inner"><span class="adj-type ${isI ? "i" : "na"}">${isI ? "い形容詞" : "な形容詞"}</span><div class="verb-k" lang="ja">${rubyWord(it.k,it.h)}</div><div class="romaji">${it.r}</div><div class="meaning">${it.m}</div><div class="adj-forms" lang="ja"><div class="af"><span class="af-lbl">現在肯定</span><span class="af-val">${rubyJP(f.now)}</span></div><div class="af"><span class="af-lbl">現在否定</span><span class="af-val">${rubyJP(f.neg)}</span></div><div class="af"><span class="af-lbl">過去肯定</span><span class="af-val">${rubyJP(f.past)}</span></div><div class="af"><span class="af-lbl">過去否定</span><span class="af-val">${rubyJP(f.pastNeg)}</span></div><div class="af"><span class="af-lbl">て形</span><span class="af-val">${rubyJP(f.te)}</span></div><div class="af"><span class="af-lbl">副詞形</span><span class="af-val">${rubyJP(f.adv)}</span></div><div class="af full"><span class="af-lbl">修飾名詞</span><span class="af-val">${rubyJP(f.mod)}</span></div></div>${it.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(it.ex)}</span>${it.exm ? `<div class="cm">${it.exm}</div>` : ""}</div>` : ""}<div class="row-actions"><button class="action-btn speak" type="button">🔊</button>${it.ex ? `<button class="action-btn speak-ex" type="button">📖</button>` : ""}<button class="action-btn fav ${fav ? "on" : ""}" type="button">${fav ? "★" : "☆"}</button></div></div>`;
+card.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
+  const aEx = card.querySelector(".speak-ex"); if (aEx) aEx.addEventListener("click", () => speakJP(it.ex));
+  card.querySelector(".fav").addEventListener("click", e => toggleFav(keyOf(it), e.currentTarget));
+  return card;
+}
+
+function renderGramFilters() {
+  const box = $("gram-filters"); box.innerHTML = "";
+  const cats = ["全部", ...new Set(GRAMMAR.map(g => g.cat).filter(Boolean))];
+  cats.forEach(c => {
+    const count = c === "全部" ? GRAMMAR.length : GRAMMAR.filter(g => g.cat === c).length;
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "chip" + (state.gramFilter === c ? " active" : "");
+    b.textContent = `${c}（${count}）`;
+    b.addEventListener("click", () => { state.gramFilter = c; renderGramFilters(); renderGrammar($("gram-search").value.trim()); });
+    box.appendChild(b);
+  });
+}
+function gramMatches(q, g) {
+  const s = normalizeStr(q);
+  return !s || [g.t,g.cat,g.kw,g.rule,g.ex,g.exm,g.ex2,g.exm2].some(x => normalizeStr(x).includes(s));
+}
+function gramCard(g) {
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="gram-card">${g.cat ? `<span class="gram-cat">${g.cat}</span>` : ""}<div class="gram-title">${rubyJP(g.t)}</div><div class="gram-rule">${rubyJP(g.rule)}</div><div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex)}</div><div class="cm">${g.exm}</div></div>${g.ex2 ? `<div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex2)}</div><div class="cm">${g.exm2 || ""}</div></div>` : ""}</div>`;
+  return card;
+}
+function renderGrammar(filter) {
+  let list = GRAMMAR.filter(g => gramMatches(filter, g));
+  if (state.gramFilter !== "全部") list = list.filter(g => g.cat === state.gramFilter);
+  if (!list.length) { emptyState($("gram-list"), filter ? `找不到「${filter}」。` : "目前無符合文法。"); return; }
+  resetLazy("gram", list);
+}
+function toggleFav(key, btn) {
+  const idx = state.fav.indexOf(key);
+  if (idx >= 0) { state.fav.splice(idx, 1); btn.classList.remove("on"); btn.textContent = "☆"; toast("已取消收藏"); }
+else { state.fav.push(key); btn.classList.add("on"); btn.textContent = "★"; toast("已收藏"); }
+  saveState();
+}
+
+/* 測驗與題本（保留原有功能） */
+let quiz = { pool:[], idx:0, score:0, correct:0, wrongCount:0, current:null, currentType:null, answered:false, started:false, mode:"practice", timeLeft:CONFIG.examSeconds, timerId:null };
+function allPool() { return [...NOUNS.map(x => ({...x,type:"noun"})), ...VERBS.map(x => ({...x,type:"verb"})), ...ADJS.map(x => ({...x,type:"adj"})), ...ADVERBS.map(x => ({...x,type:"adv"})), ...DEMONSTRATIVES.map(x => ({...x,type:"dem"})), ...COUNTERS.map(x => ({...x,type:"cnt"})), ...GREETINGS.map(x => ({...x,type:"grt"}))]; }
+function gramPool() { return GRAMMAR.map(g => ({ type:"gram", g:"文法", k:g.t, h:g.t, r:"", m:g.exm, ex:g.ex, exm:g.exm, rule:g.rule, gram:g })); }
+const WORD_TYPES = ["jp-cn","cn-jp","listen","fill","reading","input"];
+function wordLabel(o) { return (o.k && o.k !== o.h) ? `${o.h} ${o.k}` : o.h; }
+function optionText(type, o) { return type === "jp-cn" ? o.m : wordLabel(o); }
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickDistractors(it, displayOf, n = 3, source) {
+  const pool = source || allPool(), others = pool.filter(x => x !== it);
+  const tiers = [others.filter(x => x.type === it.type && x.g === it.g), others.filter(x => x.type === it.type), others];
+  const chosen = [], seen = new Set([displayOf(it)]);
+  for (const tier of tiers) for (const c of shuffle(tier)) { if (chosen.length >= n) break; const d = displayOf(c); if (!seen.has(d)) { seen.add(d); chosen.push(c); } }
+  for (const c of shuffle(pool)) { if (chosen.length >= n) break; const d = displayOf(c); if (!seen.has(d)) { seen.add(d); chosen.push(c); } }
+  return chosen;
+}
+function practiceCount() { return Math.max(CONFIG.practiceMin, Math.min(CONFIG.practiceMax, Math.floor(Number(prefs.practiceLen) || CONFIG.practiceLen))); }
+function quizLen() { return quiz.mode === "exam" ? Math.min(CONFIG.examLen, quiz.pool.length) : Math.min(practiceCount(), quiz.pool.length); }
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function renderTimer() { const t = $("quiz-timer"); if (!t) return; t.hidden = false; const m = Math.floor(Math.max(0,quiz.timeLeft)/60), s = Math.max(0,quiz.timeLeft)%60; t.textContent = `⏱ ${m}:${String(s).padStart(2,"0")}`; }
+function startTimer() {
+  stopTimer(); const t = $("quiz-timer");
+  if (quiz.mode !== "exam" || !prefs.timerOn) { if (t) t.hidden = true; return; }
+  quiz.timeLeft = CONFIG.examSeconds; renderTimer();
+  quiz.timerId = setInterval(() => { quiz.timeLeft--; renderTimer(); if (quiz.timeLeft <= 0) { stopTimer(); finishQuiz(); } }, 1000);
+}
+function blankSentence(it) { let s = it.ex || ""; if (it.k && it.k !== it.h) s = s.split(it.k).join("＿＿"); if (it.h) s = s.split(it.h).join("＿＿"); return s; }
+function poolByScope() {
+  if (prefs.quizScope === "gram") return gramPool();
+  const pool = allPool();
+  if (prefs.quizScope === "wrong") return pool.filter(x => { const w = state.wrong[keyOf(x)]; return w && !w.mastered; });
+if (prefs.quizScope === "fav") return pool.filter(x => state.fav.includes(keyOf(x)));
+  return pool;
+}
+function showQuizReady(mode) {
+  mode = mode === "exam" ? "exam" : "practice";
+  stopTimer();
+  quiz.started = false;
+  quiz.mode = mode;
+  const isExam = mode === "exam";
+  const t = $("quiz-timer"); if (t) t.hidden = true;
+  $("quiz-progress").textContent = isExam ? `模擬考共 ${CONFIG.examLen} 題` : `準備開始（${practiceCount()} 題）`;
+  $("quiz-score").textContent = isExam ? `滿分 ${CONFIG.examLen * CONFIG.pointsPer}` : "答對 0";
+  $("quiz-prompt").textContent = isExam ? "🏁 N5 模擬考" : "✍️ 字詞練習";
+  $("quiz-sub").textContent = isExam
+    ? `共 ${CONFIG.examLen} 題（含閱讀與聽解），滿分 ${CONFIG.examLen * CONFIG.pointsPer}、合格門檻 ${CONFIG.examPass} 分`
+    : "可先調整上方範圍、題型與題數，準備好再開始";
+  $("quiz-audio").innerHTML = "";
+  $("quiz-opts").innerHTML = "";
+  $("quiz-feedback").textContent = "";
+  $("quiz-feedback").className = "feedback";
+  $("quiz-next").hidden = true;
+  $("quiz-review").hidden = true;
+  const startBtn = $("quiz-start");
+if (startBtn) {
+    startBtn.hidden = false;
+    startBtn.textContent = isExam ? "開始模擬考" : "開始練習";
+  }
+  const restartBtn = $("quiz-restart"); if (restartBtn) restartBtn.hidden = true;
+  const examBtn = $("quiz-exam"); if (examBtn) examBtn.hidden = isExam;
+}
+function startQuiz(mode) {
+  mode = mode === "exam" ? "exam" : "practice";
+  let pool = poolByScope();
+  if (!pool.length) { prefs.quizScope = "all"; savePrefs(); $("quiz-scope").value = "all"; pool = [...allPool(), ...gramPool()]; }
+  const questions = mode === "exam"
+    ? [...READINGS.map(r => ({kind:"reading",reading:r})), ...LISTEN.map(l => ({kind:"listen",listen:l})), ...shuffle(prefs.quizScope === "all" ? [...allPool(), ...gramPool()] : pool).map(it => ({kind:"word",it}))]
+    : pool.map(it => ({kind:"word",it}));
+  quiz = { pool:questions, idx:0, score:0, correct:0, wrongCount:0, current:null, currentType:null, answered:false, started:true, mode, timeLeft:CONFIG.examSeconds, timerId:null };
+  $("quiz-feedback").textContent = ""; $("quiz-feedback").className = "feedback"; $("quiz-next").hidden = true; $("quiz-review").hidden = true;
+const startBtn = $("quiz-start"); if (startBtn) startBtn.hidden = true;
+  const restartBtn = $("quiz-restart"); if (restartBtn) restartBtn.hidden = false;
+  const examBtn = $("quiz-exam"); if (examBtn) examBtn.hidden = false;
+  startTimer(); showQuizQuestion();
+}
+function renderReading(r) {
+  $("quiz-prompt").innerHTML = `<div class="reading-passage"><div class="jp" lang="ja">${r.passage}</div><div class="cm">${r.cm}</div></div>`;
+  $("quiz-sub").textContent = r.q; $("quiz-audio").innerHTML = ""; const box = $("quiz-opts"); box.innerHTML = "";
+  r.options.forEach((text, idx) => { const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = text; b.addEventListener("click", () => checkReading(idx, b)); box.appendChild(b); });
+}
+function renderListen(l) {
+  $("quiz-prompt").innerHTML = `<div class="reading-passage"><div class="jp" lang="ja" id="listen-transcript" hidden>${escapeHtml(l.sentence)}</div><div class="cm" id="listen-hint">🎧 請先聆聽音訊，作答後顯示逐字稿</div></div>`;
+$("quiz-sub").textContent = "🎧 " + l.q; const audioBox = $("quiz-audio"); audioBox.innerHTML = "";
+  const rb = document.createElement("button"); rb.type = "button"; rb.className = "audio-btn"; rb.textContent = "🔊 再聽一次"; audioBox.appendChild(rb);
+  const box = $("quiz-opts"); box.innerHTML = ""; const opts = [];
+  l.options.forEach((text, idx) => { const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.disabled = true; b.textContent = text; b.addEventListener("click", () => checkListen(idx, b)); box.appendChild(b); opts.push(b); });
+  const enable = () => opts.forEach(b => b.disabled = false);
+  rb.addEventListener("click", () => { speakJP(l.sentence); enable(); });
+  speakJP(l.sentence); setTimeout(enable, 900);
+}
+function showQuizQuestion() {
+  quiz.answered = false; const total = quizLen(), q = quiz.pool[quiz.idx]; quiz.current = q;
+  $("quiz-progress").textContent = `第 ${quiz.idx + 1} / ${total} 題`;
+  $("quiz-score").textContent = quiz.mode === "exam" ? `得分 ${quiz.correct * CONFIG.pointsPer} / ${CONFIG.examLen * CONFIG.pointsPer}` : `答對 ${quiz.correct}`;
+$("quiz-audio").innerHTML = "";
+  if (q.kind === "reading") return renderReading(q.reading);
+  if (q.kind === "listen") return renderListen(q.listen);
+  const it = q.it, type = it.type === "gram" ? "gram" : (prefs.quizType !== "auto" ? prefs.quizType : WORD_TYPES[Math.floor(Math.random() * WORD_TYPES.length)]);
+  quiz.currentType = type;
+  const box = $("quiz-opts"); box.innerHTML = "";
+  if (type === "gram") {
+    $("quiz-prompt").textContent = it.ex; $("quiz-sub").textContent = "這句屬於哪個文法？";
+    shuffle([it, ...pickDistractors(it, o => optionText(type, o), 3, gramPool())]).forEach(o => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = optionText(type, o);
+      if (o === it) b.dataset.correct = "1"; b.addEventListener("click", () => checkWord(o, b)); box.appendChild(b);
+    });
+    return;
+  }
+  if (type === "input") {
+    $("quiz-prompt").textContent = wordLabel(it); $("quiz-sub").textContent = "輸入羅馬拼音作答";
+    const wrap = document.createElement("div"); wrap.className = "input-row";
+const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "羅馬拼音";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "action-btn primary"; btn.textContent = "確認";
+    const submit = () => checkInput(it, inp.value, btn);
+    btn.addEventListener("click", submit); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+    wrap.appendChild(inp); wrap.appendChild(btn); box.appendChild(wrap); return;
+  }
+  const opts = shuffle([it, ...pickDistractors(it, o => optionText(type, o), 3, allPool())]);
+  if (type === "reading-qa") { const r = READINGS[Math.floor(Math.random()*READINGS.length)]; quiz.current = {kind:"reading",reading:r}; return renderReading(r); }
+  if (type === "listen-qa") { const l = LISTEN[Math.floor(Math.random()*LISTEN.length)]; quiz.current = {kind:"listen",listen:l}; return renderListen(l); }
+  if (type === "kanji-pick") { $("quiz-prompt").textContent = it.h; $("quiz-sub").textContent = "選出對應的漢字"; const kOpts = shuffle([it, ...pickDistractors(it, o => o.k || o.h, 3, allPool())]); box.innerHTML = ""; kOpts.forEach(o => { const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = o.k || o.h; if (o === it) b.dataset.correct = "1"; b.addEventListener("click", () => checkWord(o, b)); box.appendChild(b); }); return; }
+if (type === "jp-cn") { $("quiz-prompt").textContent = wordLabel(it); $("quiz-sub").textContent = "選出正確中文意思"; }
+  else if (type === "cn-jp") { $("quiz-prompt").textContent = it.m; $("quiz-sub").textContent = "選出對應的日文"; }
+  else if (type === "listen") {
+    $("quiz-prompt").textContent = "🔊 聽音選字"; $("quiz-sub").textContent = "聽完選出正確的日文";
+    const rb = document.createElement("button"); rb.type = "button"; rb.className = "audio-btn"; rb.textContent = "🔊 再聽一次";
+    rb.addEventListener("click", () => { speakJP(it.h); optBtns.forEach(b => b.disabled = false); });
+    $("quiz-audio").appendChild(rb); speakJP(it.h);
+  } else if (type === "fill") { $("quiz-prompt").textContent = blankSentence(it); $("quiz-sub").textContent = "選出填入句子的字詞"; }
+  else { $("quiz-prompt").textContent = (it.k && it.k !== it.h) ? it.k : it.h; $("quiz-sub").textContent = "選出正確讀法"; }
+  const optBtns = [];
+  opts.forEach(o => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.disabled = type === "listen"; b.textContent = optionText(type, o);
+if (o === it) b.dataset.correct = "1"; b.addEventListener("click", () => checkWord(o, b)); box.appendChild(b); optBtns.push(b);
+  });
+  if (type === "listen") setTimeout(() => optBtns.forEach(b => b.disabled = false), 900);
+}
+function updateSRS(key, correct) {
+  const w = state.wrong[key] || { count:0, mastered:false, level:0, interval:1, due:0 };
+  if (correct) { w.level = Math.min(3, (w.level || 0) + 1); w.interval = CONFIG.srsIntervals[w.level - 1] || 7; w.due = Date.now() + w.interval * 86400000; w.mastered = w.level >= 3; }
+  else { w.count = (w.count || 0) + 1; w.level = 0; w.interval = 1; w.due = Date.now() + 86400000; w.mastered = false; }
+  state.wrong[key] = w;
+}
+function checkWord(o, btn) {
+  if (quiz.answered) return; quiz.answered = true;
+  const it = quiz.current.it, correct = o === it, opts = [...$("quiz-opts").querySelectorAll(".opt")];
+  opts.forEach(b => { b.disabled = true; if (b.dataset.correct === "1") b.classList.add("correct"); });
+  state.stats.attempts++; const key = keyOf(it);
+state.history.push({ t:Date.now(), k:key, h:it.h, m:it.m, correct });
+  if (correct) { quiz.correct++; state.stats.correct++; updateSRS(key, true); $("quiz-feedback").textContent = `✅ 答對了！${quiz.currentType === "gram" ? (it.t || it.h) : `${wordLabel(it)}＝ ${it.m}`}`; $("quiz-feedback").className = "feedback ok"; }
+  else { quiz.wrongCount++; updateSRS(key, false); btn.classList.add("wrong"); $("quiz-feedback").textContent = `❌ 正確答案：${quiz.currentType === "gram" ? (it.t || it.h) : `${wordLabel(it)}（${it.m}）`}`; $("quiz-feedback").className = "feedback err"; }
+  saveState(); updateStats(); $("quiz-next").hidden = false;
+}
+function normRomaji(s) { return normalizeStr(s).replace(/[ā]/g,"a").replace(/[ē]/g,"e").replace(/[ī]/g,"i").replace(/[ō]/g,"o").replace(/[ū]/g,"u").replace(/[^\w]/g,""); }
+function checkInput(it, raw, btn) {
+  if (quiz.answered) return; quiz.answered = true;
+  const ok = normRomaji(raw) !== "" && normRomaji(raw) === normRomaji(it.r || "");
+  const inp = document.querySelector(".input-row input"); if (inp) inp.disabled = true;
+state.stats.attempts++; const key = keyOf(it); state.history.push({ t:Date.now(), k:key, h:it.h, m:it.m, correct:ok });
+  if (ok) { quiz.correct++; state.stats.correct++; updateSRS(key, true); $("quiz-feedback").textContent = `✅ 答對了！${wordLabel(it)}＝ ${it.m}（${it.r}）`; $("quiz-feedback").className = "feedback ok"; }
+  else { quiz.wrongCount++; updateSRS(key, false); btn.classList.add("wrong"); $("quiz-feedback").textContent = `❌ 正確羅馬拼音：${it.r}`; $("quiz-feedback").className = "feedback err"; }
+  saveState(); updateStats(); $("quiz-next").hidden = false;
+}
+function checkReading(idx, btn) {
+  if (quiz.answered) return; quiz.answered = true; const r = quiz.current.reading, correct = idx === r.answer;
+  const opts = [...$("quiz-opts").querySelectorAll(".opt")]; opts.forEach(b => b.disabled = true); opts[r.answer].classList.add("correct"); if (!correct && btn) btn.classList.add("wrong");
+  state.stats.attempts++; state.history.push({ t:Date.now(), reading:r.q, correct }); if (correct) { quiz.correct++; state.stats.correct++; } else quiz.wrongCount++;
+$("quiz-feedback").textContent = correct ? "✅ 答對了！" : `❌ 正確答案：${r.options[r.answer]}`; $("quiz-feedback").className = correct ? "feedback ok" : "feedback err";
+  saveState(); updateStats(); $("quiz-next").hidden = false;
+}
+function checkListen(idx, btn) {
+  if (quiz.answered) return; quiz.answered = true; const l = quiz.current.listen, correct = idx === l.answer;
+  const tr = $("listen-transcript"), hint = $("listen-hint"); if (tr) tr.hidden = false; if (hint) hint.hidden = true;
+  const opts = [...$("quiz-opts").querySelectorAll(".opt")]; opts.forEach(b => b.disabled = true); opts[l.answer].classList.add("correct"); if (!correct && btn) btn.classList.add("wrong");
+  state.stats.attempts++; state.history.push({ t:Date.now(), listen:l.sentence, correct }); if (correct) { quiz.correct++; state.stats.correct++; } else quiz.wrongCount++;
+  $("quiz-feedback").textContent = correct ? "✅ 答對了！" : `❌ 正確答案：${l.options[l.answer]}`; $("quiz-feedback").className = correct ? "feedback ok" : "feedback err";
+saveState(); updateStats(); $("quiz-next").hidden = false;
+}
+function nextQuiz() { quiz.idx++; if (quiz.idx >= quizLen()) finishQuiz(); else showQuizQuestion(); }
+function finishQuiz() {
+  const total = quizLen(), correct = quiz.correct, isExam = quiz.mode === "exam", raw = correct * CONFIG.pointsPer;
+  $("quiz-opts").innerHTML = ""; $("quiz-audio").innerHTML = ""; $("quiz-next").hidden = true;
+  if (isExam) {
+    const pass = raw >= CONFIG.examPass;
+    $("quiz-prompt").textContent = "🏁 模擬考完成！"; $("quiz-sub").textContent = `得分 ${raw} / ${CONFIG.examLen * CONFIG.pointsPer}（答對 ${correct} / ${total}）`;
+    $("quiz-feedback").textContent = pass ? `✅ 合格！` : `💪 未達門檻 ${CONFIG.examPass} 分`; $("quiz-feedback").className = "feedback ok";
+    state.history.push({ at:Date.now(), score:correct, total, exam:true, raw, pass });
+  } else {
+    const ratio = total ? Math.round((correct / total) * 100) : 0;
+    $("quiz-prompt").textContent = "完成！"; $("quiz-sub").textContent = `答對 ${correct} / ${total}（${ratio}%）`;
+$("quiz-feedback").textContent = ratio >= 70 ? "🎉 表現不錯！" : "💪 多聽多記！"; $("quiz-feedback").className = "feedback ok";
+    state.history.push({ at:Date.now(), score:correct, total, exam:false });
+  }
+  $("quiz-review").hidden = quiz.wrongCount === 0; stopTimer(); quiz.started = false; saveState();
+}
+
+function findItem(key) { return allPool().find(x => keyOf(x) === key) || gramPool().find(x => keyOf(x) === key); }
+function renderNotebook() {
+  const favWrap = $("nb-fav"), wrongWrap = $("nb-wrong"); favWrap.innerHTML = ""; wrongWrap.innerHTML = "";
+  if (!state.fav.length) emptyState(favWrap, "尚未收藏任何字詞。");
+  else state.fav.forEach(key => { const it = findItem(key); if (it) favWrap.appendChild(nbItem(it, "fav")); });
+  const entries = Object.keys(state.wrong).map(k => ({key:k,w:state.wrong[k]})).filter(x => x.w).sort((a,b) => (b.w.count||0)-(a.w.count||0));
+  if (!entries.length) emptyState(wrongWrap, "目前沒有錯題紀錄。");
+  else entries.forEach(({key,w}) => { const it = findItem(key); if (it) wrongWrap.appendChild(nbItem(it, "wrong", w)); });
+const sumWrap = $("nb-summary"); sumWrap.innerHTML = "";
+  const summaries = state.history.filter(r => r.score != null).slice(-5).reverse();
+  if (!summaries.length) emptyState(sumWrap, "尚無場次紀錄。");
+  else summaries.forEach(r => { const d = document.createElement("div"); d.className = "nb-item"; const dt = new Date(r.at || Date.now()); d.innerHTML = `<div><div class="mn">${dt.getMonth()+1}/${dt.getDate()}</div><div class="ms">答對 ${r.score} / ${r.total}</div></div>`; sumWrap.appendChild(d); });
+  const histWrap = $("nb-history"); histWrap.innerHTML = "";
+  const recs = state.history.filter(r => r.h).slice(-10).reverse();
+  if (!recs.length) emptyState(histWrap, "尚無答題紀錄。");
+  else recs.forEach(r => { const d = document.createElement("div"); d.className = "nb-item"; d.innerHTML = `<div><div class="mn" lang="ja">${r.h}</div><div class="ms">${r.m || ""} ${r.correct ? "✅" : "❌"}</div></div><button class="action-btn speak" type="button">🔊</button>`; d.querySelector(".speak").addEventListener("click", () => speakJP(r.h)); histWrap.appendChild(d); });
+}
+function nbItem(it, type, w) {
+  const div = document.createElement("div"); div.className = "nb-item";
+  const count = w ? w.count : 0, mastered = w && w.mastered;
+  const badge = mastered ? " ・✅ 已掌握" : (count ? ` ・錯 ${count} 次` : "");
+  div.innerHTML = `<div><div class="mn" lang="ja">${it.h} ${it.k}</div><div class="ms">${it.m}${badge}</div></div><div class="row-actions"><button class="action-btn speak" type="button">🔊</button><button class="action-btn remove" type="button">移除</button></div>`;
+  div.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
+  div.querySelector(".remove").addEventListener("click", () => {
+    const key = keyOf(it);
+    if (type === "fav") { const i = state.fav.indexOf(key); if (i >= 0) state.fav.splice(i, 1); } else delete state.wrong[key];
+    saveState(); updateStats(); renderNotebook(); toast("已移除");
+  });
+  return div;
+}
+function updateStats() {
+  $("hdr-correct").textContent = state.stats.correct;
+  $("hdr-acc").textContent = state.stats.attempts > 0 ? Math.round((state.stats.correct / state.stats.attempts) * 100) + "%" : "--%";
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),state,prefs},null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `n5-progress-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast("已匯出進度備份");
+}
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!confirm("匯入備份會覆蓋現有紀錄，確定繼續？")) return;
+      if (data.state) state = sanitizeState(data.state);
+      if (data.prefs && typeof data.prefs === "object") prefs = { ...prefs, ...data.prefs };
+      quiz.started = false; saveState(); savePrefs(); applyTheme(); updateStats(); renderNounFilters(); renderVerbFilters(); renderAdjFilters(); renderGramFilters(); renderNouns(""); renderVerbs(""); renderAdjs(""); renderGrammar(""); renderNotebook(); toast("備份已匯入");
+} catch (e) { toast("檔案格式不符"); }
+  };
+  reader.readAsText(file);
+}
+
+let searchTimers = {};
+function debounceSearch(key, fn) { clearTimeout(searchTimers[key]); searchTimers[key] = setTimeout(fn, 150); }
+
+async function init() {
+  await loadState();
+  applyTheme(); updateStats(); updateStorageStatus(); syncKanaModeUI();
+  renderNounFilters(); renderVerbFilters(); renderAdjFilters(); renderGramFilters();
+  renderNouns(""); renderVerbs(""); renderAdjs(""); renderGrammar("");
+
+  document.querySelectorAll(".tab-btn, .nav-btn").forEach(b => b.addEventListener("click", () => { requestPersist(); switchTab(b.dataset.tab); }));
+  document.querySelectorAll(".vocab-tab").forEach(b => b.addEventListener("click", () => switchVocabTab(b.dataset.vtab)));
+  document.querySelectorAll(".kana-mode-bar .chip").forEach(b => b.addEventListener("click", () => {
+    prefs.kanaMode = b.dataset.kmode; savePrefs(); syncKanaModeUI(); renderKana($("kana-search").value.trim());
+  }));
+  $("btn-choon-info").addEventListener("click", () => {
+openKanaModal({ h:"ー", k:"長音符", r:"—", origin:"片假名專屬", words:[["コーヒー こーひー","咖啡"],["ケーキ けーき","蛋糕"]] });
+  });
+
+  $("noun-search").addEventListener("input", e => debounceSearch("noun", () => renderNouns(e.target.value.trim())));
+  $("verb-search").addEventListener("input", e => debounceSearch("verb", () => renderVerbs(e.target.value.trim())));
+  $("adj-search").addEventListener("input", e => debounceSearch("adj", () => renderAdjs(e.target.value.trim())));
+  $("gram-search").addEventListener("input", e => debounceSearch("gram", () => renderGrammar(e.target.value.trim())));
+  if ($("adv-search")) $("adv-search").addEventListener("input", e => debounceSearch("adv", () => renderExtraVocab(ADVERBS,"adv-list",e.target.value.trim(),"adv")));
+  if ($("dem-search")) $("dem-search").addEventListener("input", e => debounceSearch("dem", () => renderExtraVocab(DEMONSTRATIVES,"dem-list",e.target.value.trim(),"dem")));
+  if ($("cnt-search")) $("cnt-search").addEventListener("input", e => debounceSearch("cnt", () => renderExtraVocab(COUNTERS,"cnt-list",e.target.value.trim(),"cnt")));
+if ($("grt-search")) $("grt-search").addEventListener("input", e => debounceSearch("grt", () => renderExtraVocab(GREETINGS,"grt-list",e.target.value.trim(),"grt")));
+  $("kana-search").addEventListener("input", e => debounceSearch("kana", () => renderKana(e.target.value.trim())));
+
+  $("theme-btn").addEventListener("click", () => { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; savePrefs(); applyTheme(); });
+  $("quiz-start").addEventListener("click", () => startQuiz(quiz.mode));
+  $("quiz-next").addEventListener("click", nextQuiz);
+  $("quiz-restart").addEventListener("click", () => startQuiz(quiz.mode));
+  $("quiz-exam").addEventListener("click", () => startQuiz("exam"));
+  $("quiz-review").addEventListener("click", () => { prefs.quizScope = "wrong"; savePrefs(); $("quiz-scope").value = "wrong"; startQuiz("practice"); });
+  $("btn-reset-srs").addEventListener("click", () => {
+    if (!confirm("重置全部錯題間隔？")) return;
+    for (const k of Object.keys(state.wrong)) { const w = state.wrong[k]; w.mastered = false; w.level = 0; w.interval = 1; w.due = Date.now() + 86400000; }
+saveState(); renderNotebook(); toast("錯題間隔已重置");
+  });
+
+  const scopeSel = $("quiz-scope"); scopeSel.value = prefs.quizScope || "all";
+  scopeSel.addEventListener("change", () => { prefs.quizScope = scopeSel.value; savePrefs(); if (quiz.started) startQuiz(quiz.mode); else showQuizReady(quiz.mode); });
+  const typeSel = $("quiz-type"); typeSel.value = prefs.quizType || "auto";
+  typeSel.addEventListener("change", () => { prefs.quizType = typeSel.value; savePrefs(); if (quiz.started) startQuiz(quiz.mode); else showQuizReady(quiz.mode); });
+  const countEl = $("quiz-count"); countEl.value = practiceCount();
+  countEl.addEventListener("change", () => { prefs.practiceLen = Math.max(5, Math.min(20, parseInt(countEl.value, 10) || 10)); countEl.value = prefs.practiceLen; savePrefs(); if (quiz.mode === "practice") { if (quiz.started) startQuiz("practice"); else showQuizReady("practice"); } });
+
+  const hideKanaEl = $("pref-hide-kana"); hideKanaEl.checked = !!prefs.hideKana; document.body.classList.toggle("hide-kana", !!prefs.hideKana);
+hideKanaEl.addEventListener("change", () => { prefs.hideKana = hideKanaEl.checked; savePrefs(); document.body.classList.toggle("hide-kana", prefs.hideKana); });
+  const timerEl = $("pref-timer"); timerEl.checked = !!prefs.timerOn;
+  timerEl.addEventListener("change", () => { prefs.timerOn = timerEl.checked; savePrefs(); if (quiz.started || quiz.mode === "exam") startTimer(); });
+
+  const rate = $("speech-rate"), rateVal = $("speech-rate-val"); rate.value = prefs.speechRate || 0.85; rateVal.textContent = Number(rate.value).toFixed(2);
+  rate.addEventListener("input", () => { prefs.speechRate = parseFloat(rate.value); savePrefs(); rateVal.textContent = prefs.speechRate.toFixed(2); });
+
+  $("btn-export").addEventListener("click", exportJSON);
+  $("btn-import").addEventListener("click", () => $("import-file").click());
+  $("import-file").addEventListener("change", e => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; });
+  $("btn-clear").addEventListener("click", () => {
+    if (!confirm("確定清空收藏、錯題與練習紀錄？")) return;
+    state = { fav:[], wrong:Object.create(null), stats:{attempts:0,correct:0}, history:[], nounFilter:"全部", verbFilter:"全部", adjFilter:"全部", gramFilter:"全部" };
+    saveState(); updateStats(); renderNounFilters(); renderVerbFilters(); renderAdjFilters(); renderGramFilters(); renderNouns(""); renderVerbs(""); renderAdjs(""); renderGrammar(""); renderNotebook(); toast("進度已清空");
+  });
+
+  switchTab((prefs.tab === "quiz" || prefs.tab === "exam") ? "vocab" : (prefs.tab || "vocab"));
+  window.addEventListener("pagehide", flushSave);
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
