@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Circle Equations</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,sans-serif;background:#f2f4f8;color:#1c2733}
+header{background:#1e3a5f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px} #total{font-size:16px;opacity:.9}
+#qbox{background:#fff;margin:10px;padding:14px 16px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#qno{color:#1e3a5f;font-weight:700;font-size:15px}
+#qtext{font-size:20px;line-height:1.45;margin-top:4px}
+#wrap{margin:0 10px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+canvas{display:block;width:100%;height:52vh;touch-action:none}
+.bar{display:flex;gap:8px;margin:10px;flex-wrap:wrap}
+button{flex:1;min-width:90px;padding:13px 6px;font-size:16px;border:0;border-radius:10px;background:#fff;color:#1e3a5f;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+button.main{background:#1e3a5f;color:#fff}
+button.warn{background:#fdecec;color:#b3261e}
+#dots{display:flex;gap:5px;flex-wrap:wrap;margin:0 10px 14px}
+#dots span{width:34px;height:34px;line-height:34px;text-align:center;border-radius:8px;background:#fff;font-size:14px}
+#dots span.cur{background:#1e3a5f;color:#fff;font-weight:700}
+#dots span.done{background:#d7e8d7}
+#dots span.skip{background:#f6dfae}
+#result{display:none;background:#fff;margin:10px;padding:16px;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:7px 4px;border-bottom:1px solid #e5e8ee;text-align:left}
+#print{display:none}
+@media print{body>*{display:none!important}#print{display:block!important}.page{page-break-after:always;padding:20px}.page canvas{width:100%;height:auto;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header><b>Circle Equations</b><span id="total">00:00</span></header>
+<div id="qbox"><div id="qno"></div><div id="qtext"></div></div>
+<div id="wrap"><canvas id="pad"></canvas></div>
+<div class="bar">
+<button onclick="go(cur-1)">← Prev</button>
+<button onclick="undo()">Undo</button>
+<button onclick="clearQ()">Clear</button>
+<button class="warn" onclick="mark('skip')">Skip / 不識</button>
+<button class="main" onclick="go(cur+1)">Next →</button>
+</div>
+<div id="dots"></div>
+<div class="bar"><button class="main" onclick="finish()">Finish 交卷</button></div>
+<div id="result"></div>
+<script>
+const Q=[
+"A circle has centre (-3, 5) and passes through (1, 2). Find its equation.",
+"The endpoints of a diameter are (-2, -4) and (6, 2). Find the equation of the circle.",
+"Find the centre and radius of 2x² + 2y² - 8x + 12y - 6 = 0.",
+"The radius of x² + y² - 6x + 8y + k = 0 is 2. Find k.",
+"A circle passes through (0, 0), (6, 0) and (0, 8). Find its equation.",
+"The centre lies on the x-axis, the radius is 5 and the circle passes through (2, 3). Find all possible equations.",
+"A circle has centre (2, -1) and touches the line 3x - 4y + 5 = 0. Find its equation.",
+"A circle of radius 4 touches both axes and its centre is in the second quadrant. Find its equation.",
+"Find the distance between the x-intercepts of x² + y² - 4x + 2y - 11 = 0.",
+"Find the points of intersection of y = x + 1 and x² + y² = 13.",
+"Determine whether x² + y² - 2x + 4y - 4 = 0 and 3x + 4y + 7 = 0 intersect, touch, or do not meet. Give a reason.",
+"Find the equation of the tangent to x² + y² = 25 at (3, 4).",
+"The line y = x + k touches the circle x² + y² = 8. Find all values of k.",
+"Find the equation of the common chord of x² + y² = 25 and x² + y² - 6x - 7 = 0.",
+"Find the shortest and longest distances from P(7, 1) to (x - 2)² + (y + 1)² = 9.",
+"Find the length of a tangent from (5, 5) to x² + y² = 9.",
+"A(1, 2), B(5, -2) and PA = PB. Find the equation of the locus of P.",
+"A(-2, 0), B(2, 0) and PA² + PB² = 20. Find the equation of the locus of P.",
+"A(0, 0), B(6, 0) and PA = 2PB. Find the locus equation, centre and radius.",
+"x² + y² - 4x + 6y + k = 0 represents a real circle. Find the condition on k."];
+let cur=0, strokes=Q.map(()=>[]), times=Q.map(()=>0), flags=Q.map(()=>''), started=Date.now();
+try{const s=JSON.parse(localStorage.getItem('circle20')||'null'); if(s){strokes=s.strokes;times=s.times;flags=s.flags;}}catch(e){}
+const pad=document.getElementById('pad'), ctx=pad.getContext('2d');
+let drawing=null;
+function save(){try{localStorage.setItem('circle20',JSON.stringify({strokes,times,flags}))}catch(e){}}
+function size(){const r=pad.getBoundingClientRect(),d=devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);draw();}
+function draw(){const w=pad.clientWidth,h=pad.clientHeight;ctx.clearRect(0,0,w,h);
+ ctx.fillStyle='#d9dee7';for(let x=20;x<w;x+=28)for(let y=20;y<h;y+=28){ctx.beginPath();ctx.arc(x,y,1.4,0,7);ctx.fill();}
+ ctx.strokeStyle='#14202e';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';
+ strokes[cur].forEach(s=>{ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h));ctx.stroke();});}
+function pos(e){const r=pad.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);drawing=[pos(e)];strokes[cur].push(drawing);draw();});
+pad.addEventListener('pointermove',e=>{if(drawing){drawing.push(pos(e));draw();}});
+pad.addEventListener('pointerup',()=>{drawing=null;save();dots();});
+function undo(){strokes[cur].pop();draw();save();dots();}
+function clearQ(){if(confirm('Clear this question?')){strokes[cur]=[];draw();save();dots();}}
+function bank(){times[cur]+=(Date.now()-started)/1000;started=Date.now();}
+function show(){document.getElementById('qno').textContent='Question '+(cur+1)+' / '+Q.length;
+ document.getElementById('qtext').textContent=Q[cur];draw();dots();}
+function go(n){if(n<0||n>=Q.length)return;bank();cur=n;started=Date.now();save();show();window.scrollTo(0,0);}
+function mark(f){flags[cur]=f;save();if(cur<Q.length-1)go(cur+1);else dots();}
+function dots(){const d=document.getElementById('dots');d.innerHTML='';
+ Q.forEach((_,i)=>{const s=document.createElement('span');s.textContent=i+1;
+  s.className=i===cur?'cur':(flags[i]==='skip'?'skip':(strokes[i].length?'done':''));
+  s.onclick=()=>go(i);d.appendChild(s);});}
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+setInterval(()=>{const t=times.reduce((a,b
