@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Centre and Tangent Length</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:0;padding:14px;background:#f5f5f7;color:#111}
+#top{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:600}
+#qbox{background:#fff;border-radius:14px;padding:18px;margin:12px 0;font-size:21px;line-height:1.45;min-height:74px}
+canvas{background:#fff;border-radius:14px;width:100%;height:52vh;touch-action:none;display:block}
+.row{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:15px 6px;font-size:17px;border:0;border-radius:12px;background:#007aff;color:#fff;font-weight:600}
+button.grey{background:#e5e5ea;color:#111}
+button.red{background:#ff3b30}
+#done{display:none;text-align:center;padding-top:30px}
+#done h1{font-size:34px;margin:10px 0 4px}
+#done p{font-size:19px;color:#555;margin:0 0 18px}
+#print{display:none}
+@media print{
+ body{background:#fff;padding:0}
+ #app,#done{display:none !important}
+ #print{display:block}
+ .page{page-break-after:always;padding:10px}
+ .page h2{font-size:20px;margin:0 0 8px}
+ .page p{font-size:19px;line-height:1.4}
+ .page img{width:100%;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+ <div id="top"><span id="prog"></span><span id="timer">0:00</span></div>
+ <div id="qbox"></div>
+ <canvas id="pad"></canvas>
+ <div class="row">
+  <button class="grey" onclick="move(-1)">Back</button>
+  <button class="grey" onclick="clearPad()">Clear</button>
+  <button class="grey" onclick="skip()">Skip</button>
+  <button onclick="move(1)">Next</button>
+ </div>
+ <div class="row">
+  <button class="red" onclick="restart()">Start again</button>
+  <button onclick="finish()">Finish</button>
+ </div>
+</div>
+
+<div id="done">
+ <svg width="240" height="220" viewBox="0 0 240 220">
+  <polygon points="45,70 60,15 95,50" fill="#ffb340"/>
+  <polygon points="195,70 180,15 145,50" fill="#ffb340"/>
+  <polygon points="55,62 63,32 85,52" fill="#ffd1dc"/>
+  <polygon points="185,62 177,32 155,52" fill="#ffd1dc"/>
+  <ellipse cx="120" cy="115" rx="82" ry="72" fill="#ffb340"/>
+  <circle cx="88" cy="108" r="9" fill="#222"/>
+  <circle cx="152" cy="108" r="9" fill="#222"/>
+  <circle cx="91" cy="105" r="3" fill="#fff"/>
+  <circle cx="155" cy="105" r="3" fill="#fff"/>
+  <ellipse cx="64" cy="132" rx="14" ry="8" fill="#ff9db0"/>
+  <ellipse cx="176" cy="132" rx="14" ry="8" fill="#ff9db0"/>
+  <polygon points="112,126 128,126 120,136" fill="#ff6b8a"/>
+  <path d="M120 136 Q120 148 106 148 M120 136 Q120 148 134 148" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M28 118 L66 124 M30 142 L66 136 M212 118 L174 124 M210 142 L174 136" stroke="#c77f1a" stroke-width="3" stroke-linecap="round"/>
+ </svg>
+ <h1>Well done! 🐾</h1>
+ <p>You finished all 12 questions!</p>
+ <div class="row">
+  <button class="grey" onclick="backToQ()">Back to questions</button>
+  <button onclick="window.print()">Save PDF</button>
+ </div>
+</div>
+
+<div id="print"></div>
+
+<script>
+const Q=[
+"State the centre and radius of (x + 4)² + (y - 3)² = 49.",
+"State the centre and radius of (x - 5)² + (y + 2)² = 16.",
+"State the centre and radius of x² + y² + 8x - 6y = 0.",
+"A circle of radius 4 touches both axes and its centre is in the second quadrant. Find its equation.",
+"A circle of radius 7 touches both axes and its centre is in the fourth quadrant. Find its equation.",
+"State the centre and radius of (x + 1)² + (y + 6)² = 25.",
+"Find the length of a tangent from (8, 3) to (x - 2)² + (y - 3)² = 16.",
+"Find the length of a tangent from (1, 9) to (x - 1)² + (y - 4)² = 9.",
+"Find the length of a tangent from (-2, 5) to (x + 2)² + (y - 1)² = 9.",
+"Find the length of a tangent from (7, -2) to (x - 3)² + (y + 2)² = 7.",
+"Find the length of a tangent from (0, 0) to (x - 6)² + (y - 8)² = 36.",
+"Find the length of a tangent from (5, 5) to (x + 1)² + (y - 5)² = 20."
+];
+let i=0, times=Array(Q.length).fill(0), skipped=Array(Q.length).fill(false), imgs=Array(Q.length).fill(null), finished=false;
+const pad=document.getElementById('pad'), ctx=pad.getContext('2d');
+function sizePad(){const r=pad.getBoundingClientRect();if(r.width===0)return;pad.width=r.width*2;pad.height=r.height*2;ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#111';restore();}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function show(){
+ document.getElementById('prog').textContent='Q'+(i+1)+' / '+Q.length;
+ document.getElementById('qbox').textContent=Q[i];
+ document.getElementById('timer').textContent=fmt(times[i]);
+ ctx.clearRect(0,0,pad.width,pad.height); restore();
+}
+function restore(){if(imgs[i]){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0);im.src=imgs[i];}}
+function save(){imgs[i]=pad.toDataURL();}
+function move(d){save(); i=Math.min(Q.length-1,Math.max(0,i+d)); show();}
+function skip(){skipped[i]=true; move(1);}
+function clearPad(){imgs[i]=null; skipped[i]=false; ctx.clearRect(0,0,pad.width,pad.height);}
+function restart(){if(confirm('Clear all answers and times?')){i=0;times.fill(0);skipped.fill(false);imgs.fill(null);show();}}
+setInterval(()=>{if(finished)return;times[i]++;document.getElementById('timer').textContent=fmt(times[i]);},1000);
+let drawing=false,last=null;
+function pos(e){const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*2,(e.clientY-r.top)*2];}
+pad.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);skipped[i]=false;pad.setPointerCapture(e.pointerId);});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;});
+pad.addEventListener('pointerup',()=>{drawing=false;save();});
+function finish(){
+ save(); finished=true;
+ let h='<h1>Centre and Tangent Length</h1>';
+ Q.forEach((q,n)=>{
+  h+='<div class="page"><h2>Q'+(n+1)+'&nbsp;&nbsp;'+fmt(times[n])+(skipped[n]?'&nbsp;&nbsp;SKIPPED':'')+'</h2><p>'+q+'</p>'+(imgs[n]?'<img src="'+imgs[n]+'">':'')+'</div>';
+ });
+ document.getElementById('print').innerHTML=h;
+ document.getElementById('app').style.display='none';
+ document.getElementById('done').style.display='block';
+}
+function backToQ(){
+ finished=false;
+ document.getElementById('done').style.display='none';
+ document.getElementById('app').style.display='block';
+ sizePad(); show();
+}
+window.addEventListener('resize',sizePad);
+sizePad(); show();
+</script>
+</body>
+</html>
