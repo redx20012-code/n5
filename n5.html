@@ -418,6 +418,7 @@ isolation:isolate;overflow:hidden;
 <button class="vocab-tab" data-vtab="adv" type="button">副詞・疑問詞</button>
       <button class="vocab-tab" data-vtab="dem" type="button">指示・位置</button>
       <button class="vocab-tab" data-vtab="cnt" type="button">量詞</button>
+      <button class="vocab-tab" data-vtab="num" type="button">數字・時間</button>
       <button class="vocab-tab" data-vtab="grt" type="button" style="grid-column:1/-1;">招呼・常用語</button>
     </div>
 
@@ -459,6 +460,10 @@ isolation:isolate;overflow:hidden;
     <div id="vocab-cnt" hidden>
       <div class="search-box"><span class="mag">🔍</span><input id="cnt-search" type="search" placeholder="搜尋量詞" autocomplete="off" /></div>
       <div id="cnt-list" class="grid"></div>
+    </div>
+    <div id="vocab-num" hidden>
+      <div class="search-box"><span class="mag">🔍</span><input id="num-search" type="search" placeholder="搜尋數字・時間・星期・日期" autocomplete="off" /></div>
+      <div id="num-list" class="grid"></div>
     </div>
     <div id="vocab-grt" hidden>
 <div class="search-box"><span class="mag">🔍</span><input id="grt-search" type="search" placeholder="搜尋招呼・常用語" autocomplete="off" /></div>
@@ -991,7 +996,66 @@ const NOUNS = [
 {"g": "生活・抽象", "k": "一番", "h": "いちばん", "r": "ichiban", "m": "最／第一", "ex": "これが一番好きです。", "exm": "最喜歡這個。"},
   {"g": "生活・抽象", "k": "両方", "h": "りょうほう", "r": "ryōhō", "m": "兩者／雙方", "ex": "両方買います。", "exm": "兩個都買。"},
   {"g": "生活・抽象", "k": "普通", "h": "ふつう", "r": "futsū", "m": "普通／一般", "ex": "普通の電車に乗ります。", "exm": "搭普通電車。"},
-  {"g": "生活・抽象", "k": "特別", "h": "とくべつ", "r": "tokubetsu", "m": "特別", "ex": "今日は特別な日です。", "exm": "今天是特別的日子。"}
+  {"g": "生活・抽象", "k": "特別", "h": "とくべつ", "r": "tokubetsu", "m": "特別", "ex": "今日は特別な日です。", "exm": "今天是特別的日子。"},
+{"g": "時間・日期", "k": "一月", "h": "いちがつ", "r": "ichigatsu", "m": "一月", "ex": "私の誕生日は一月です。", "exm": "我的生日在一月。"},
+{"g": "時間・日期", "k": "二月", "h": "にがつ", "r": "nigatsu", "m": "二月", "ex": "私の誕生日は二月です。", "exm": "我的生日在二月。"},
+{"g": "時間・日期", "k": "三月", "h": "さんがつ", "r": "sangatsu", "m": "三月", "ex": "私の誕生日は三月です。", "exm": "我的生日在三月。"},
+{"g": "時間・日期", "k": "四月", "h": "しがつ", "r": "shigatsu", "m": "四月", "ex": "私の誕生日は四月です。", "exm": "我的生日在四月。"},
+{"g": "時間・日期", "k": "五月", "h": "ごがつ", "r": "gogatsu", "m": "五月", "ex": "私の誕生日は五月です。", "exm": "我的生日在五月。"},
+{"g": "時間・日期", "k": "六月", "h": "ろくがつ", "r": "rokugatsu", "m": "六月", "ex": "私の誕生日は六月です。", "exm": "我的生日在六月。"},
+{"g": "時間・日期", "k": "七月", "h": "しちがつ", "r": "shichigatsu", "m": "七月", "ex": "私の誕生日は七月です。", "exm": "我的生日在七月。"},
+{"g": "時間・日期", "k": "八月", "h": "はちがつ", "r": "hachigatsu", "m": "八月", "ex": "私の誕生日は八月です。", "exm": "我的生日在八月。"},
+{"g": "時間・日期", "k": "九月", "h": "くがつ", "r": "kugatsu", "m": "九月", "ex": "私の誕生日は九月です。", "exm": "我的生日在九月。"},
+{"g": "時間・日期", "k": "十月", "h": "じゅうがつ", "r": "jūgatsu", "m": "十月", "ex": "私の誕生日は十月です。", "exm": "我的生日在十月。"},
+{"g": "時間・日期", "k": "十一月", "h": "じゅういちがつ", "r": "jūichigatsu", "m": "十一月", "ex": "私の誕生日は十一月です。", "exm": "我的生日在十一月。"},
+{"g": "時間・日期", "k": "十二月", "h": "じゅうにがつ", "r": "jūnigatsu", "m": "十二月", "ex": "私の誕生日は十二月です。", "exm": "我的生日在十二月。"},
+{"g": "時間・日期", "k": "一日", "h": "ついたち", "r": "tsuitachi", "m": "1日（日期）", "ex": "今日は一日です。", "exm": "今天是1日（日期）。"},
+{"g": "時間・日期", "k": "二日", "h": "ふつか", "r": "futsuka", "m": "2日", "ex": "今日は二日です。", "exm": "今天是2日。"},
+{"g": "時間・日期", "k": "三日", "h": "みっか", "r": "mikka", "m": "3日", "ex": "今日は三日です。", "exm": "今天是3日。"},
+{"g": "時間・日期", "k": "四日", "h": "よっか", "r": "yokka", "m": "4日", "ex": "今日は四日です。", "exm": "今天是4日。"},
+{"g": "時間・日期", "k": "五日", "h": "いつか", "r": "itsuka", "m": "5日", "ex": "今日は五日です。", "exm": "今天是5日。"},
+{"g": "時間・日期", "k": "六日", "h": "むいか", "r": "muika", "m": "6日", "ex": "今日は六日です。", "exm": "今天是6日。"},
+{"g": "時間・日期", "k": "七日", "h": "なのか", "r": "nanoka", "m": "7日", "ex": "今日は七日です。", "exm": "今天是7日。"},
+{"g": "時間・日期", "k": "八日", "h": "ようか", "r": "yōka", "m": "8日", "ex": "今日は八日です。", "exm": "今天是8日。"},
+{"g": "時間・日期", "k": "九日", "h": "ここのか", "r": "kokonoka", "m": "9日", "ex": "今日は九日です。", "exm": "今天是9日。"},
+{"g": "時間・日期", "k": "十日", "h": "とおか", "r": "tōka", "m": "10日", "ex": "今日は十日です。", "exm": "今天是10日。"},
+{"g": "時間・日期", "k": "十四日", "h": "じゅうよっか", "r": "jūyokka", "m": "14日", "ex": "今日は十四日です。", "exm": "今天是14日。"},
+{"g": "時間・日期", "k": "二十日", "h": "はつか", "r": "hatsuka", "m": "20日", "ex": "今日は二十日です。", "exm": "今天是20日。"},
+{"g": "時間・日期", "k": "二十四日", "h": "にじゅうよっか", "r": "nijūyokka", "m": "24日", "ex": "今日は二十四日です。", "exm": "今天是24日。"},
+{"g": "時間・日期", "k": "三十一日", "h": "さんじゅういちにち", "r": "sanjūichinichi", "m": "31日", "ex": "今日は三十一日です。", "exm": "今天是31日。"},
+{"g": "時間・日期", "k": "一時", "h": "いちじ", "r": "ichiji", "m": "1點", "ex": "今は一時です。", "exm": "現在是1點。"},
+{"g": "時間・日期", "k": "二時", "h": "にじ", "r": "niji", "m": "2點", "ex": "今は二時です。", "exm": "現在是2點。"},
+{"g": "時間・日期", "k": "三時", "h": "さんじ", "r": "sanji", "m": "3點", "ex": "今は三時です。", "exm": "現在是3點。"},
+{"g": "時間・日期", "k": "四時", "h": "よじ", "r": "yoji", "m": "4點", "ex": "今は四時です。", "exm": "現在是4點。"},
+{"g": "時間・日期", "k": "五時", "h": "ごじ", "r": "goji", "m": "5點", "ex": "今は五時です。", "exm": "現在是5點。"},
+{"g": "時間・日期", "k": "六時", "h": "ろくじ", "r": "rokuji", "m": "6點", "ex": "今は六時です。", "exm": "現在是6點。"},
+{"g": "時間・日期", "k": "七時", "h": "しちじ", "r": "shichiji", "m": "7點", "ex": "今は七時です。", "exm": "現在是7點。"},
+{"g": "時間・日期", "k": "八時", "h": "はちじ", "r": "hachiji", "m": "8點", "ex": "今は八時です。", "exm": "現在是8點。"},
+{"g": "時間・日期", "k": "九時", "h": "くじ", "r": "kuji", "m": "9點", "ex": "今は九時です。", "exm": "現在是9點。"},
+{"g": "時間・日期", "k": "十時", "h": "じゅうじ", "r": "jūji", "m": "10點", "ex": "今は十時です。", "exm": "現在是10點。"},
+{"g": "時間・日期", "k": "十一時", "h": "じゅういちじ", "r": "jūichiji", "m": "11點", "ex": "今は十一時です。", "exm": "現在是11點。"},
+{"g": "時間・日期", "k": "十二時", "h": "じゅうにじ", "r": "jūniji", "m": "12點", "ex": "今は十二時です。", "exm": "現在是12點。"},
+{"g": "時間・日期", "k": "半", "h": "はん", "r": "han", "m": "半（點半）", "ex": "今は三時半です。", "exm": "現在是三點半。"},
+{"g": "時間・日期", "k": "一分", "h": "いっぷん", "r": "ippun", "m": "1分鐘", "ex": "一分待ってください。", "exm": "請等一分鐘。"},
+{"g": "時間・日期", "k": "五分", "h": "ごふん", "r": "gofun", "m": "5分鐘", "ex": "五分で着きます。", "exm": "五分鐘就到。"},
+{"g": "時間・日期", "k": "十分", "h": "じゅっぷん", "r": "juppun", "m": "10分鐘", "ex": "十分休みましょう。", "exm": "休息十分鐘吧。"},
+{"g": "時間・日期", "k": "三十分", "h": "さんじゅっぷん", "r": "sanjuppun", "m": "30分鐘", "ex": "三十分かかります。", "exm": "需要三十分鐘。"},
+{"g": "時間・日期", "k": "何時", "h": "なんじ", "r": "nanji", "m": "幾點", "ex": "今、何時ですか。", "exm": "現在幾點？"},
+{"g": "時間・日期", "k": "何分", "h": "なんぷん", "r": "nanpun", "m": "幾分", "ex": "何分かかりますか。", "exm": "需要幾分鐘？"},
+{"g": "時間・日期", "k": "何月", "h": "なんがつ", "r": "nangatsu", "m": "幾月", "ex": "誕生日は何月ですか。", "exm": "生日是幾月？"},
+{"g": "時間・日期", "k": "何日", "h": "なんにち", "r": "nannichi", "m": "幾號", "ex": "今日は何日ですか。", "exm": "今天是幾號？"},
+{"g": "時間・日期", "k": "何曜日", "h": "なんようび", "r": "nan'yōbi", "m": "星期幾", "ex": "今日は何曜日ですか。", "exm": "今天星期幾？"},
+{"g": "時間・日期", "k": "曜日", "h": "ようび", "r": "yōbi", "m": "星期（幾）", "ex": "何曜日が好きですか。", "exm": "你喜歡星期幾？"},
+{"g": "時間・日期", "k": "今晩", "h": "こんばん", "r": "konban", "m": "今晚", "ex": "今晩、映画を見ます。", "exm": "今晚看電影。"},
+{"g": "時間・日期", "k": "毎月", "h": "まいつき", "r": "maitsuki", "m": "每月", "ex": "毎月、本を買います。", "exm": "每月買書。"},
+{"g": "時間・日期", "k": "毎年", "h": "まいとし", "r": "maitoshi", "m": "每年", "ex": "毎年、日本へ行きます。", "exm": "每年去日本。"},
+{"g": "時間・日期", "k": "週間", "h": "しゅうかん", "r": "shūkan", "m": "星期（期間）", "ex": "一週間休みです。", "exm": "放假一星期。"},
+{"g": "時間・日期", "k": "一週間", "h": "いっしゅうかん", "r": "isshūkan", "m": "一星期", "ex": "一週間勉強しました。", "exm": "學了一星期。"},
+{"g": "時間・日期", "k": "一日", "h": "いちにち", "r": "ichinichi", "m": "一整天", "ex": "一日中雨でした。", "exm": "下了一整天雨。"},
+{"g": "數量・金額", "k": "零", "h": "れい", "r": "rei", "m": "零", "ex": "零から始めます。", "exm": "由零開始。"},
+{"g": "數量・金額", "k": "二十", "h": "にじゅう", "r": "nijū", "m": "二十", "ex": "二十歳です。", "exm": "二十歲。"},
+{"g": "數量・金額", "k": "三十", "h": "さんじゅう", "r": "sanjū", "m": "三十", "ex": "三十人います。", "exm": "有三十人。"},
+{"g": "數量・金額", "k": "五十", "h": "ごじゅう", "r": "gojū", "m": "五十", "ex": "五十円です。", "exm": "五十日圓。"}
 ];
 const VERBS = [
   {"g": "五段動詞", "k": "買う", "h": "かう", "masu": "買います", "r": "kau", "m": "買", "te": "買って", "ex": "スーパーで野菜を買います。", "exm": "在超市買蔬菜。"},
@@ -2513,7 +2577,7 @@ function syncKanaModeUI() {
 }
 
 function switchVocabTab(vtab) {
-  if (!["noun","verb","adj","adv","dem","cnt","grt"].includes(vtab)) vtab = "noun";
+  if (!["noun","verb","adj","adv","dem","cnt","grt","num"].includes(vtab)) vtab = "noun";
   prefs.vocabTab = vtab; savePrefs();
   document.querySelectorAll(".vocab-tab").forEach(b => b.classList.toggle("active", b.dataset.vtab === vtab));
   $("vocab-noun").hidden = vtab !== "noun";
@@ -2523,6 +2587,7 @@ function switchVocabTab(vtab) {
   if ($("vocab-dem")) $("vocab-dem").hidden = vtab !== "dem";
   if ($("vocab-cnt")) $("vocab-cnt").hidden = vtab !== "cnt";
   if ($("vocab-grt")) $("vocab-grt").hidden = vtab !== "grt";
+  if ($("vocab-num")) $("vocab-num").hidden = vtab !== "num";
   if (vtab === "noun") renderNouns(($("noun-search") || {}).value || "");
   if (vtab === "verb") renderVerbs(($("verb-search") || {}).value || "");
   if (vtab === "adj") renderAdjs(($("adj-search") || {}).value || "");
@@ -2530,6 +2595,7 @@ if (vtab === "adv") renderExtraVocab(ADVERBS, "adv-list", ($("adv-search")||{}).
   if (vtab === "dem") renderExtraVocab(DEMONSTRATIVES, "dem-list", ($("dem-search")||{}).value||"", "dem");
   if (vtab === "cnt") renderExtraVocab(COUNTERS, "cnt-list", ($("cnt-search")||{}).value||"", "cnt");
   if (vtab === "grt") renderExtraVocab(GREETINGS, "grt-list", ($("grt-search")||{}).value||"", "grt");
+  if (vtab === "num") renderExtraVocab(NOUNS.filter(x => x.g === "時間・日期" || x.g === "數量・金額"), "num-list", ($("num-search")||{}).value||"", "noun");
 }
 
 function renderExtraVocab(list, wrapId, filter, typeTag) {
@@ -2543,7 +2609,7 @@ function renderExtraVocab(list, wrapId, filter, typeTag) {
     const fav = state.fav.includes(keyOf(obj));
     const card = document.createElement("div"); card.className = "card";
     const tblHtml = it.table ? `<div class="romaji" style="white-space:pre-wrap;margin-top:6px;">${escapeHtml(it.table)}</div>` : "";
-card.innerHTML = `<div class="card-inner"><div class="verb-k" lang="ja">${escapeHtml(it.k)}</div><div class="romaji">${escapeHtml(it.r)}</div><div class="meaning">${escapeHtml(it.m)}</div>${tblHtml}${it.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(it.ex)}</span><div class="cm">${escapeHtml(it.exm||"")}</div></div>` : ""}<div class="row-actions"><button class="action-btn speak" type="button">🔊</button><button class="action-btn fav ${fav?"on":""}" type="button">${fav?"★":"☆"}</button></div></div>`;
+card.innerHTML = `<div class="card-inner"><div class="verb-k" lang="ja">${it.k && it.k !== it.h ? rubyWord(it.k, it.h) : escapeHtml(it.k)}</div><div class="romaji">${escapeHtml(it.r)}</div><div class="meaning">${escapeHtml(it.m)}</div>${tblHtml}${it.ex ? `<div class="ex"><span class="jp" lang="ja">${rubyJP(it.ex)}</span><div class="cm">${escapeHtml(it.exm||"")}</div></div>` : ""}<div class="row-actions"><button class="action-btn speak" type="button">🔊</button><button class="action-btn fav ${fav?"on":""}" type="button">${fav?"★":"☆"}</button></div></div>`;
     card.querySelector(".speak").addEventListener("click", () => speakJP(it.h));
     card.querySelector(".fav").addEventListener("click", e => toggleFav(keyOf(obj), e.currentTarget));
     wrap.appendChild(card);
@@ -2731,11 +2797,11 @@ function renderGramFilters() {
 }
 function gramMatches(q, g) {
   const s = normalizeStr(q);
-  return !s || [g.t,g.cat,g.kw,g.rule,g.ex,g.exm,g.ex2,g.exm2].some(x => normalizeStr(x).includes(s));
+  return !s || String(GRAMMAR.indexOf(g)+1)===s || [g.t,g.cat,g.kw,g.rule,g.ex,g.exm,g.ex2,g.exm2].some(x => normalizeStr(x).includes(s));
 }
 function gramCard(g) {
   const card = document.createElement("div"); card.className = "card";
-  card.innerHTML = `<div class="gram-card">${g.cat ? `<span class="gram-cat">${g.cat}</span>` : ""}<div class="gram-title">${rubyJP(g.t)}</div><div class="gram-rule">${rubyJP(g.rule)}</div><div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex)}</div><div class="cm">${g.exm}</div></div>${g.ex2 ? `<div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex2)}</div><div class="cm">${g.exm2 || ""}</div></div>` : ""}</div>`;
+  card.innerHTML = `<div class="gram-card">${g.cat ? `<span class="gram-cat">${g.cat}</span>` : ""}<div class="gram-title">${GRAMMAR.indexOf(g)+1}. ${rubyJP(g.t)}</div><div class="gram-rule">${rubyJP(g.rule)}</div><div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex)}</div><div class="cm">${g.exm}</div></div>${g.ex2 ? `<div class="gram-ex"><div class="jp" lang="ja">${rubyJP(g.ex2)}</div><div class="cm">${g.exm2 || ""}</div></div>` : ""}</div>`;
   return card;
 }
 function renderGrammar(filter) {
@@ -3444,6 +3510,7 @@ openKanaModal({ h:"ー", k:"長音符", r:"—", origin:"片假名專屬", words
   if ($("dem-search")) $("dem-search").addEventListener("input", e => debounceSearch("dem", () => renderExtraVocab(DEMONSTRATIVES,"dem-list",e.target.value.trim(),"dem")));
   if ($("cnt-search")) $("cnt-search").addEventListener("input", e => debounceSearch("cnt", () => renderExtraVocab(COUNTERS,"cnt-list",e.target.value.trim(),"cnt")));
 if ($("grt-search")) $("grt-search").addEventListener("input", e => debounceSearch("grt", () => renderExtraVocab(GREETINGS,"grt-list",e.target.value.trim(),"grt")));
+  if ($("num-search")) $("num-search").addEventListener("input", e => debounceSearch("num", () => renderExtraVocab(NOUNS.filter(x => x.g === "時間・日期" || x.g === "數量・金額"),"num-list",e.target.value.trim(),"noun")));
   $("kana-search").addEventListener("input", e => debounceSearch("kana", () => renderKana(e.target.value.trim())));
 
   $("theme-btn").addEventListener("click", () => { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; savePrefs(); applyTheme(); });
