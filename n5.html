@@ -2538,7 +2538,7 @@ async function speakJP(text) {
   try {
     window.speechSynthesis.resume();
     let voices = freshVoices();
-    if (!voices.length) voices = await waitVoices(1000);
+    if (!voices.length && !isIOS()) voices = await waitVoices(1000); // iOS 必須在點擊當下同步發聲，等候會令 Safari 攔截
     const voice = pickJaVoice(voices);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
