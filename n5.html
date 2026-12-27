@@ -3076,7 +3076,7 @@ function infoTable(it) {
 function buildOpts(q, v, emoji) {
   const bs = [];
   q.opts.forEach(o => {
-    const label = q.kind === "bank" ? String(o) : (q.type === "input" ? "" : optLabel(q.type, o));
+    const label = (q.kind === "bank" || typeof o === "string") ? String(o) : (q.type === "input" ? "" : optLabel(q.type, o));
     const b = document.createElement("button");
     b.type = "button"; b.className = "opt";
     b.textContent = emoji ? label : label;
