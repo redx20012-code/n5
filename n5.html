@@ -525,6 +525,7 @@ isolation:isolate;overflow:hidden;
           <optgroup label="五十音基礎（非考試題型）">
             <option value="kana-r2k">羅馬音→假名</option>
             <option value="kana-k2r">假名→羅馬音</option>
+            <option value="kana-listen">聽假名選字</option>
           </optgroup>
           <optgroup label="官方題型分類">
             <option value="kanji-read">漢字読み</option>
@@ -2824,7 +2825,7 @@ const WORD_TYPES = ["jp-cn", "cn-jp", "listen", "fill", "reading", "kanji-pick",
 const WORD_NAME = {
   "jp-cn":"日譯中", "cn-jp":"中譯日", "listen":"聽音選字", "fill":"例句填空",
   "reading":"漢字讀法", "kanji-pick":"假名選漢字", "input":"羅馬拼音輸入",
-  "kana-r2k":"五十音・羅馬音→假名", "kana-k2r":"五十音・假名→羅馬音"
+  "kana-r2k":"五十音・羅馬音→假名", "kana-k2r":"五十音・假名→羅馬音", "kana-listen":"五十音・聽假名選字"
 };
 const LISTEN_TYPES = ["listen-task", "listen-point", "listen-express", "listen-response"];
 
@@ -2912,7 +2913,13 @@ function kanaQs(type, n) {
     const sc = prefs.kanaScript || "h";
     const useK = sc === "k" ? true : sc === "h" ? false : Math.random() < 0.5;
     const q = { kind:"kana", type, row, useK, sec:"vocab" };
-    if (type === "kana-r2k") {
+    if (type === "kana-listen") {
+      q.promptText = "🔊";
+      q.subText = useK ? "聽發音，選出正確的片假名（撳 🔊 重播）" : "聽發音，選出正確的平假名（撳 🔊 重播）";
+      q.answer = useK ? row.k : row.h;
+      q.speakText = row.h;
+      q.opts = shuffle(kanaOpts(row, useK));
+    } else if (type === "kana-r2k") {
       q.promptText = row.r;
       q.subText = useK ? "寫成片假名是哪一個？" : "寫成平假名是哪一個？";
       q.answer = useK ? row.k : row.h;
@@ -2945,7 +2952,7 @@ function kanaRomajiOpts(row) {
 }
 function buildPractice() {
   const n = practiceCount(), t = prefs.quizType || "auto";
-  if (t === "kana-r2k" || t === "kana-k2r") return kanaQs(t, n);
+  if (t === "kana-r2k" || t === "kana-k2r" || t === "kana-listen") return kanaQs(t, n);
   if (prefs.quizScope === "gram" && (t === "auto" || t === "gram" || WORD_TYPES.includes(t))) {
     const gt = ["grammar-form", "sentence-order", "passage-grammar"];
     let qs = [];
@@ -2999,8 +3006,8 @@ function retestQs() {
 }
 
 /* ---------- 作答紀錄 ---------- */
-function wrongKey(q) { return q.kind === "bank" ? `b:${q.type}#${q.idx}` : keyOf(q.it); }
-function labelOf(q) { return q.kind === "bank" ? q.answer : wordLabel(q.it); }
+function wrongKey(q) { return q.kind === "bank" ? `b:${q.type}#${q.idx}` : q.kind === "kana" ? `kana:${q.type}:${q.row.h}` : keyOf(q.it); }
+function labelOf(q) { return q.kind === "bank" ? q.answer : q.kind === "kana" ? `${q.promptText} → ${q.answer}` : wordLabel(q.it); }
 function recordAnswer(q, correct) {
   state.stats.attempts++;
   quiz.marks[quiz.idx] = correct;
@@ -3146,7 +3153,13 @@ function renderQ() {
   v.audio.innerHTML = ""; v.opts.innerHTML = ""; v.next.hidden = true; v.prompt.innerHTML = ""; v.sub.textContent = "";
 
   if (q.kind === "kana") {
-    v.prompt.innerHTML = `<div class="q-sent" lang="ja">${escapeHtml(q.promptText)}</div>`;
+    if (q.type === "kana-listen") {
+      v.prompt.innerHTML = `<button type="button" class="action-btn primary" id="kana-listen-btn" style="font-size:28px;min-width:96px;min-height:64px;">🔊</button>`;
+      const lb = v.prompt.querySelector("#kana-listen-btn");
+      if (lb) lb.addEventListener("click", () => speakJP(q.speakText));
+    } else {
+      v.prompt.innerHTML = `<div class="q-sent" lang="ja">${escapeHtml(q.promptText)}</div>`;
+    }
     v.sub.textContent = q.subText;
     buildOpts(q, v);
     return;
@@ -3541,7 +3554,7 @@ saveState(); renderNotebook(); toast("錯題間隔已重置");
   const kanaRow = $("kana-opt-row");
   const kScript = $("kana-script"), kScope = $("kana-scope");
   kScript.value = prefs.kanaScript || "h"; kScope.value = prefs.kanaScope || "basic";
-  const syncKanaRow = () => { if (kanaRow) kanaRow.hidden = !["kana-r2k","kana-k2r"].includes(prefs.quizType); };
+  const syncKanaRow = () => { if (kanaRow) kanaRow.hidden = !["kana-r2k","kana-k2r","kana-listen"].includes(prefs.quizType); };
   const scopeSel = $("quiz-scope"); scopeSel.value = prefs.quizScope || "all";
   const typeSel = $("quiz-type");
   const knownType = [...typeSel.options].some(o => o.value === prefs.quizType);
