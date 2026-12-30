@@ -2990,6 +2990,16 @@ function buildExam() {
   });
   return { qs, starts };
 }
+function kanaRowByH(h){ return [].concat(KANA.gojuon,KANA.dakuten||[],KANA.handakuten||[],KANA.yoon||[]).find(r=>r&&r.h===h); }
+function kanaQFromRow(row,type){
+  const sc=prefs.kanaScript||"h";
+  const useK=sc==="k"?true:sc==="h"?false:Math.random()<0.5;
+  const q={kind:"kana",type,row,useK,sec:"vocab"};
+  if(type==="kana-listen"){ q.promptText="🔊"; q.subText=useK?"聽發音，選出正確的片假名（撳 🔊 重播）":"聽發音，選出正確的平假名（撳 🔊 重播）"; q.answer=useK?row.k:row.h; q.speakText=row.h; q.opts=shuffle(kanaOpts(row,useK)); }
+  else if(type==="kana-r2k"){ q.promptText=row.r; q.subText=useK?"寫成片假名是哪一個？":"寫成平假名是哪一個？"; q.answer=useK?row.k:row.h; q.opts=shuffle(kanaOpts(row,useK)); }
+  else { q.promptText=useK?row.k:row.h; q.subText="選出正確的羅馬拼音"; q.answer=row.r; q.opts=shuffle([row.r,...kanaRomajiOpts(row)]); }
+  return q;
+}
 function retestQs() {
   const qs = [];
   Object.keys(state.wrong).forEach(k => {
@@ -2997,6 +3007,10 @@ function retestQs() {
       const rest = k.slice(2), sep = rest.lastIndexOf("#");
       const t = rest.slice(0, sep), i = Number(rest.slice(sep + 1));
       if (BANK[t] && BANK[t].items[i]) qs.push(bankQ(t, i));
+    } else if (k.indexOf("kana:") === 0) {
+      const rest=k.slice(5), sep=rest.lastIndexOf(":");
+      const row=kanaRowByH(rest.slice(sep+1));
+      if (row) qs.push(kanaQFromRow(row, rest.slice(0,sep)));
     } else {
       const it = findItem(k);
       if (it) qs.push(wordQ(it, "jp-cn", allPool()));
@@ -3409,6 +3423,12 @@ function renderAnalysis() {
 /* ---------- 題本 ---------- */
 function findItem(key) { return allPool().find(x => keyOf(x) === key) || gramPool().find(x => keyOf(x) === key); }
 function wrongMeta(key) {
+  if (key.indexOf("kana:") === 0) {
+    const rest=key.slice(5), sep=rest.lastIndexOf(":");
+    const row=kanaRowByH(rest.slice(sep+1));
+    if (!row) return null;
+    return { label:"五十音", main:`${row.r} → ${row.h} / ${row.k}`, speak: row.h };
+  }
   if (key.indexOf("b:") === 0) {
     const rest = key.slice(2), sep = rest.lastIndexOf("#");
     const t = rest.slice(0, sep), i = Number(rest.slice(sep + 1));
