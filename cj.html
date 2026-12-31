@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="五色倉頡" />
   <link rel="manifest" href='data:application/manifest+json,%7B%22name%22%3A%22%E4%BA%94%E8%89%B2%E5%80%89%E9%A0%A1%E7%B7%B4%E7%BF%92%22%2C%22short_name%22%3A%22%E4%BA%94%E8%89%B2%E5%80%89%E9%A0%A1%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%5D%7D' />
-  <title>五色倉頡練習 v1.9</title>
+  <title>五色倉頡練習 v2.0</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -536,6 +536,13 @@ cj2: '#f97316', // 第2碼 亮橘
       O: '人', P: '心', Q: '手', R: '口', S: '尸', T: '廿', U: '山',
       V: '女', W: '田', X: '難', Y: '卜', Z: '重'
     };
+
+    const CJ_REVERSE = Object.fromEntries(Object.entries(CJ_MAP).map(([k, v]) => [v, k]));
+    // Microsoft Windows 倉頡輸入法組字時，輸入框收到嘅係字根（例如撳 O 出「人」）；
+    // 練碼模式將字根轉返英文碼，開住 Windows 倉頡都打到。
+    function radicalsToCode(text) {
+      return [...String(text || '')].map(ch => CJ_REVERSE[ch] || ch).join('');
+    }
 
     const KB_ROWS = [
       ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'BACKSPACE'],
@@ -2319,7 +2326,6 @@ document.getElementById('stat-best-streak').textContent = s.bestStreak;
     }
 
     function focusCodeInputIfDesktop() {
-      if (state.inputMode !== 'code') return;
       if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
         const inp = document.getElementById('cj-input');
         if (inp && document.activeElement !== inp) inp.focus({ preventScroll: true });
@@ -2644,8 +2650,8 @@ let isFirstLoad = true;
       const hint = document.getElementById('input-mode-hint');
       if (hint) {
         hint.textContent = state.inputMode === 'ime'
-          ? 'Windows 倉頡實打：請切換到 Windows「倉頡」輸入法，直接打出中文字；選字時按 Space，唔好用英文鍵盤模式。'
-          : '練碼模式：用英文鍵盤打 A–Z 倉頡碼，Space／Enter 確認，Backspace 刪碼，Esc 清除。';
+          ? 'Windows 倉頡實打：切換到 Windows「倉頡」輸入法（Win+Space），打碼後按 Space 選字；打啱自動下一題，唔使再撳確認。'
+          : '練碼模式：英文鍵盤打 A–Z 碼，Space／Enter 確認；開住 Windows 倉頡都得，打出嘅字根會自動轉返英文碼（Space 選字根後再撳 Space 確認）。';
       }
     }
 
@@ -2787,7 +2793,8 @@ let isFirstLoad = true;
         if (!imeComposing && val && val === targetText() && !solvedCurrent && !questionLocked) handleSubmit();
         return;
       }
-      const clean = inp.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+      if (imeComposing) return; // Windows 倉頡組字中，唔好改輸入框內容，等選字完成先轉碼
+      const clean = radicalsToCode(inp.value).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
       if (inp.value !== clean) inp.value = clean;
       renderCodeProgressBar(clean);
       preview.innerHTML = clean.split('').map((ch, idx) => {
@@ -2873,6 +2880,11 @@ let isFirstLoad = true;
       // ---- Windows 倉頡實打：比較打出嘅中文字 ----
       if (state.inputMode === 'ime') {
         if (!val || imeComposing) return;
+        if (/^[A-Za-z ]+$/.test(val)) {
+          setFeedback('而家係英文輸入狀態，請切換到 Windows「倉頡」輸入法（Win+Space）再打中文字', 'err');
+          inp.value = '';
+          return;
+        }
         const target = targetText();
         if (val === target) {
           if (!questionAttempted) {
@@ -2905,7 +2917,7 @@ let isFirstLoad = true;
       }
 
       // ---- 練碼模式：逐字輸入倉頡碼 ----
-      const code = val.toUpperCase();
+      const code = radicalsToCode(val).toUpperCase().replace(/[^A-Z]/g, '');
       if (!code) return;
       const char = currentTargetChar();
       const rawCode = currentTargetCodeRaw();
@@ -3215,12 +3227,23 @@ document.getElementById('settings-theme-btn').addEventListener('click', doToggle
       inp.addEventListener('input', onInputChanged);
       // 輸入框自身攔截 Enter/Space：避免焦點/輸入法狀態令全頁 handler 收唔到
       inp.addEventListener('keydown', (e) => {
+        // Microsoft Windows 倉頡：Space 係選字鍵，組字／候選字期間絕對唔可以攔截，
+        // 否則候選字永遠揀唔到。實打模式 Space 全程交畀輸入法，打啱會自動提交。
+        if (state.inputMode === 'ime') {
+          if (e.key === 'Enter' && !e.isComposing && !imeComposing) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleSubmit();
+          }
+          return;
+        }
+        // 練碼模式：組字中按 Space／Enter 先交畀 Windows 倉頡選字根，
+        // compositionend 後字根自動轉英文碼，再撳一次 Space／Enter 先係確認答案。
+        if (e.isComposing || imeComposing) return;
         if (e.key === 'Enter' || e.key === ' ') {
-          if (state.inputMode === 'ime' && e.isComposing) return; // 實打選字交畀輸入法
           e.preventDefault();
           e.stopPropagation();
-          imeComposing = false;
-          inp.value = inp.value.toUpperCase();
+          inp.value = radicalsToCode(inp.value).toUpperCase();
           handleSubmit();
         }
       });
