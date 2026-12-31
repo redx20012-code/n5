@@ -641,7 +641,7 @@ isolation:isolate;overflow:hidden;
       <div class="nb-actions" style="margin:0 0 8px;"><button id="nb-retest" class="action-btn" type="button">📝 錯題重測</button></div>
       <div id="nb-wrong" class="nb-list"></div></div>
     <div class="nb-block"><h2 class="group">🏁 最近場次</h2><div id="nb-summary" class="nb-list"></div></div>
-    <div class="nb-block"><h2 class="group">🕘 最近答題</h2><div id="nb-history" class="nb-list"></div></div>
+    <div class="nb-block"><h2 class="group">🕘 最近答題（最近 200 題）</h2><div id="nb-history" class="nb-list"></div></div>
     <div class="nb-block">
       <h2 class="group">⚙ 設定</h2>
       <div class="range-row">
@@ -667,6 +667,7 @@ isolation:isolate;overflow:hidden;
       <div class="nb-actions">
         <button id="btn-export" class="action-btn" type="button">匯出進度 JSON</button>
         <button id="btn-import" class="action-btn" type="button">匯入備份</button>
+        <button id="btn-import-merge" class="action-btn" type="button">匯入並合併</button>
         <button id="btn-clear" class="action-btn" type="button">清空進度</button>
       </div>
       <input id="import-file" type="file" accept="application/json" aria-label="匯入進度備份 JSON" />
@@ -3460,7 +3461,7 @@ function renderNotebook() {
     sumWrap.appendChild(d);
   });
   const histWrap = $("nb-history"); histWrap.innerHTML = "";
-  const recs = state.history.filter(r => r.h).slice(-10).reverse();
+  const recs = state.history.filter(r => r.h).slice(-200).reverse();
   if (!recs.length) emptyState(histWrap, "尚無答題紀錄。");
   else recs.forEach(r => {
     const d = document.createElement("div"); d.className = "nb-item";
@@ -3503,15 +3504,49 @@ function exportJSON() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `n5-progress-${new Date().toISOString().slice(0,10)}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast("已匯出進度備份");
 }
+
+function mergeState(other) {
+  const inc = sanitizeState(other);
+  state.fav = [...new Set([...state.fav, ...inc.fav])];
+  for (const k of Object.keys(inc.wrong)) {
+    const a = state.wrong[k], b = inc.wrong[k];
+    if (!a) { state.wrong[k] = b; continue; }
+    a.count = (a.count || 0) + (b.count || 0);
+    a.streak = Math.min(a.streak || 0, b.streak || 0);
+    a.level = Math.min(a.level || 0, b.level || 0);
+    a.mastered = !!(a.mastered && b.mastered);
+    a.due = Math.min(a.due || Infinity, b.due || Infinity);
+    if (!Number.isFinite(a.due)) a.due = 0;
+  }
+  state.stats.attempts += inc.stats.attempts;
+  state.stats.correct += inc.stats.correct;
+  for (const k of Object.keys(inc.byType)) {
+    if (!state.byType[k]) state.byType[k] = { a:0, c:0 };
+    state.byType[k].a += inc.byType[k].a; state.byType[k].c += inc.byType[k].c;
+  }
+  for (const k of Object.keys(inc.days)) state.days[k] = (state.days[k] || 0) + inc.days[k];
+  const seen = new Set(), merged = [];
+  [...state.history, ...inc.history].sort((x, y) => (x.t || x.at || 0) - (y.t || y.at || 0)).forEach(r => {
+    const key = [r.t || r.at || "", r.k || "", r.h || "", r.correct, r.score, r.total].join("|");
+    if (!seen.has(key)) { seen.add(key); merged.push(r); }
+  });
+  state.history = merged.slice(-CONFIG.historyMax);
+}
+let importMode = "overwrite";
 function importJSON(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!confirm("匯入備份會覆蓋現有紀錄，確定繼續？")) return;
-      if (data.state) state = sanitizeState(data.state);
-      if (data.prefs && typeof data.prefs === "object") prefs = { ...prefs, ...data.prefs };
-      quiz.started = false; saveState(); savePrefs(); applyTheme(); updateStats(); renderNounFilters(); renderVerbFilters(); renderAdjFilters(); renderGramFilters(); renderNouns(""); renderVerbs(""); renderAdjs(""); renderGrammar(""); renderNotebook(); toast("備份已匯入");
+      if (importMode === "merge") {
+        if (!confirm("將備份嘅錯題、收藏同進度合併入現有紀錄？同一份備份唔好重複合併，否則答題數會重複計。")) return;
+        if (data.state) mergeState(data.state);
+      } else {
+        if (!confirm("匯入備份會覆蓋現有紀錄，確定繼續？")) return;
+        if (data.state) state = sanitizeState(data.state);
+        if (data.prefs && typeof data.prefs === "object") prefs = { ...prefs, ...data.prefs };
+      }
+      quiz.started = false; saveState(); savePrefs(); applyTheme(); updateStats(); renderNounFilters(); renderVerbFilters(); renderAdjFilters(); renderGramFilters(); renderNouns(""); renderVerbs(""); renderAdjs(""); renderGrammar(""); renderNotebook(); toast(importMode === "merge" ? "備份已合併" : "備份已匯入");
 } catch (e) { toast("檔案格式不符"); }
   };
   reader.readAsText(file);
@@ -3605,7 +3640,8 @@ saveState(); renderNotebook(); toast("錯題間隔已重置");
   rate.addEventListener("input", () => { prefs.speechRate = parseFloat(rate.value); savePrefs(); rateVal.textContent = prefs.speechRate.toFixed(2); });
 
   $("btn-export").addEventListener("click", exportJSON);
-  $("btn-import").addEventListener("click", () => $("import-file").click());
+  $("btn-import").addEventListener("click", () => { importMode = "overwrite"; $("import-file").click(); });
+  $("btn-import-merge").addEventListener("click", () => { importMode = "merge"; $("import-file").click(); });
   $("import-file").addEventListener("change", e => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; });
   $("btn-clear").addEventListener("click", () => {
     if (!confirm("確定清空收藏、錯題與練習紀錄？")) return;
